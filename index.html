@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DaffaFx • GoCharting & Analytics</title>
+  <title>DaffaFx • Lightweight Terminal & AI</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.1.7/dist/lightweight-charts.standalone.production.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -17,13 +18,6 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            pitch: '#080808',
-            voidblack: '#0c0c0c',
-            carbon: '#111111',
-            graphite: '#161616',
-            ashline: '#242424',
           },
         },
       },
@@ -57,16 +51,6 @@
     ::-webkit-scrollbar-thumb {
       background: rgba(163, 163, 163, 0.25);
       border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(212, 212, 212, 0.42);
-    }
-
-    #gc_chart_frame {
-      width: 100% !important;
-      height: 100% !important;
-      border: none !important;
-      background-color: #080808;
     }
 
     @keyframes emeraldBlink {
@@ -115,23 +99,18 @@
     }
   </style>
 </head>
-<body class="bg-[#080808] text-neutral-100 flex flex-col h-screen w-screen overflow-hidden select-none sm:select-auto">
+<body class="bg-[#080808] text-neutral-100 flex flex-col h-screen w-screen overflow-hidden">
 
-  <!-- TOP NAVIGATION / CONTROL BAR -->
+  <!-- TOP BAR -->
   <header class="h-14 shrink-0 bg-[#0c0c0c] border-b border-[#242424] px-3 sm:px-4 flex items-center justify-between gap-2 z-30">
-    <!-- Left: DaffaFx Monogram Logo + Brand Label + Candle Close Countdown -->
+    <!-- Left: Logo + Brand + Close Countdown -->
     <div class="flex items-center gap-2.5 min-w-0">
-      <div
-        id="headerLogoWrapper"
-        class="w-9 h-9 rounded-xl bg-[#141414] border border-[#2c2c2c] flex items-center justify-center shrink-0 overflow-hidden"
-        title="DaffaFx GoCharting & Analytics"
-      >
-        <svg id="headerDefaultLogo" viewBox="0 0 100 100" class="w-6 h-6 text-white" fill="currentColor" aria-label="DaffaFx Logo">
+      <div class="w-9 h-9 rounded-xl bg-[#141414] border border-[#2c2c2c] flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 100 100" class="w-6 h-6 text-white" fill="currentColor" aria-label="DaffaFx Logo">
           <path d="M18 16 H47 L18 63 Z" />
           <path d="M54 16 H85 L74 29 H57 L35 63 C47 63 56 54 62 42 L70 50 C61 67 45 77 22 77 L54 16 Z" />
           <path d="M55 40 H75 L70 51 H49 Z" />
         </svg>
-        <img id="headerCustomLogo" src="" alt="Custom Logo" class="w-full h-full object-cover hidden" onerror="handleCustomLogoError()" />
       </div>
 
       <div class="flex items-center gap-2 min-w-0">
@@ -139,16 +118,15 @@
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-sm sm:text-base tracking-tight text-white">DaffaFx</span>
             <span class="hidden md:inline-block text-[11px] font-mono font-medium text-neutral-400 tracking-wider">
-              • GOCHARTING • FOREX
+              • LIGHTWEIGHT CHARTS • VERCEL AI
             </span>
           </div>
-          <p class="text-[10px] text-neutral-400 font-mono truncate md:hidden">GOCHARTING • FOREX</p>
+          <p class="text-[10px] text-neutral-400 font-mono truncate md:hidden">LIGHTWEIGHT • VERCEL AI</p>
         </div>
 
         <div
-          id="headerCandleTimerBox"
           class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#141414] text-neutral-200 border border-[#282828]"
-          title="Sisa waktu menit dan detik sebelum candle saat ini close"
+          title="Sisa waktu menit dan detik sebelum candle close"
         >
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 green-blink-dot"></span>
           <span class="text-neutral-400">Close:</span>
@@ -157,9 +135,9 @@
       </div>
     </div>
 
-    <!-- Center: Quick Symbol Switcher & Timeframe Buttons -->
+    <!-- Center: Pair Switcher + Custom Symbol + Timeframes -->
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-      <div id="symbolQuickGroup" class="hidden sm:flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5">
+      <div class="hidden sm:flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5">
         <button data-symbol="XAUUSD" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-white border border-[#3a3a3a]">
           XAUUSD
         </button>
@@ -180,19 +158,18 @@
           type="text"
           value="XAUUSD"
           placeholder="XAUUSD"
-          aria-label="Pair atau Simbol GoCharting"
-          class="w-24 sm:w-32 bg-transparent px-2.5 py-1 text-xs font-mono text-neutral-100 placeholder-neutral-500 focus:outline-none uppercase"
+          aria-label="Pair atau Simbol"
+          class="w-24 sm:w-28 bg-transparent px-2.5 py-1 text-xs font-mono text-neutral-100 placeholder-neutral-500 focus:outline-none uppercase"
         />
         <button
           type="submit"
           class="px-2 py-1 text-xs font-medium bg-[#1b1b1b] hover:bg-[#262626] text-neutral-200 transition"
-          title="Terapkan Simbol"
         >
           Go
         </button>
       </form>
 
-      <div id="timeframeGroup" class="flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5 shrink-0">
+      <div class="flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5 shrink-0">
         <button data-interval="15" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white">15m</button>
         <button data-interval="60" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-emerald-400 border border-[#363636]">1H</button>
         <button data-interval="240" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white">4H</button>
@@ -200,66 +177,21 @@
       </div>
     </div>
 
-    <!-- Right: Open GoCharting Tab + API & Logo Settings Button -->
-    <div class="flex items-center gap-1.5 shrink-0">
-      <a
-        id="openGoChartingTabLink"
-        href="https://gocharting.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Buka GoCharting di tab baru"
-        class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-lg bg-[#121212] hover:bg-[#1c1c1c] border border-[#282828] text-xs font-mono text-neutral-300 hover:text-white transition"
-      >
-        Tab GoCharting
-      </a>
-
-      <button
-        id="openSettingsBtn"
-        type="button"
-        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#121212] hover:bg-[#1c1c1c] border border-[#282828] text-xs font-medium text-neutral-200 transition"
-        title="Pengaturan Gemini API Key & Logo DaffaFx"
-      >
-        <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span class="hidden sm:inline">API &amp; Logo</span>
-      </button>
+    <!-- Right: Live Pair Price Pill -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="px-2.5 py-1.5 rounded-lg bg-[#121212] border border-[#282828] text-xs font-mono flex items-center gap-2">
+        <span id="livePairLabel" class="text-neutral-400">XAUUSD</span>
+        <span id="livePriceValue" class="text-white font-semibold tabular-nums">---</span>
+      </div>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE: GOCHARTING CHART + BOTTOM-LEFT BADGE + AI ANALYST -->
+  <!-- MAIN CHART AREA -->
   <main class="relative flex-1 w-full h-full bg-[#080808] overflow-hidden">
-    <div id="gc_chart_container" class="w-full h-full relative">
-      <iframe
-        id="gc_chart_frame"
-        src="https://gocharting.com"
-        title="GoCharting Live Chart"
-        allow="clipboard-write"
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
+    <div id="lw_chart_container" class="w-full h-full"></div>
 
-      <!-- Fallback helper bar if GoCharting blocks iframe embedding -->
-      <div
-        id="gcFrameFallbackNotice"
-        class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 bg-[#111111]/95 border border-[#2c2c2c] rounded-full px-3.5 py-1.5 text-[11px] font-mono text-neutral-300 flex items-center gap-2 shadow-xl"
-      >
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 green-blink-dot"></span>
-        <span>GoCharting: <strong id="gcActiveSymbolText" class="text-white">XAUUSD</strong> (<span id="gcActiveTfText" class="text-emerald-400">1H</span>)</span>
-        <a
-          id="gcFallbackExternalLink"
-          href="https://gocharting.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="pointer-events-auto underline text-emerald-400 hover:text-emerald-300"
-        >
-          Buka Penuh
-        </a>
-      </div>
-    </div>
-
-    <!-- BOTTOM-LEFT BADGE ("Live Chart by DaffaFx" + GREEN BLINK + CANDLE CLOSE) -->
-    <div class="fixed bottom-[42px] left-[54px] sm:left-[62px] z-20 flex flex-col items-start gap-2">
+    <!-- BOTTOM-LEFT BADGE -->
+    <div class="fixed bottom-4 left-4 z-20 flex flex-col items-start gap-2">
       <div
         id="badgeInfoPopover"
         class="hidden bg-[#111111] border border-[#2c2c2c] rounded-xl px-3.5 py-2.5 shadow-2xl text-xs max-w-[250px]"
@@ -280,22 +212,15 @@
         <p class="text-neutral-300 font-mono text-[11px]">
           Close Candle: <span id="popoverCandleCountdown" class="text-emerald-400 font-semibold tabular-nums">--:--</span>
         </p>
-        <button
-          id="reloadChartFromBadgeBtn"
-          class="mt-2 w-full py-1 px-2 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] border border-[#303030] text-[11px] text-neutral-100 font-medium transition"
-        >
-          Refresh GoCharting
-        </button>
       </div>
 
       <button
         id="liveChartWatermarkPill"
         type="button"
-        title="Live Chart by DaffaFx • Klik untuk info pair, close candle & refresh"
-        class="min-w-[196px] h-[34px] px-2.5 rounded-full bg-[#0c0c0c] hover:bg-[#141414] border border-[#262626] shadow-[0_6px_18px_rgba(0,0,0,0.9)] flex items-center justify-between gap-2 transition-all duration-200"
+        class="min-w-[196px] h-[34px] px-2.5 rounded-full bg-[#0c0c0c] hover:bg-[#141414] border border-[#262626] shadow-[0_6px_18px_rgba(0,0,0,0.9)] flex items-center justify-between gap-2 transition"
       >
         <span class="flex items-center gap-1.5 min-w-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot shrink-0" aria-hidden="true"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot shrink-0"></span>
           <span class="text-[11px] font-semibold tracking-tight text-white truncate">
             Live Chart by <span class="text-neutral-200 font-bold">DaffaFx</span>
           </span>
@@ -306,7 +231,7 @@
       </button>
     </div>
 
-    <!-- BOTTOM-RIGHT FLOATING AI MARKET ANALYST CHAT DRAWER -->
+    <!-- BOTTOM-RIGHT AI CHAT DRAWER -->
     <section
       id="aiChatDrawer"
       aria-label="Asisten Analisa Pasar AI DaffaFx"
@@ -317,7 +242,6 @@
           <div class="relative w-8 h-8 rounded-full bg-[#1a1a1a] border border-[#333333] flex items-center justify-center shrink-0">
             <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
             </svg>
             <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot absolute -top-0.5 -right-0.5"></span>
           </div>
@@ -325,7 +249,7 @@
             <div class="flex items-center gap-1.5">
               <h2 class="text-sm font-semibold text-white truncate">AI Market Analyst</h2>
               <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-[#1b1b1b] text-emerald-400 border border-[#2c2c2c]">
-                3.5 Flash-Lite
+                Vercel API
               </span>
             </div>
             <p class="text-[11px] font-mono text-neutral-400 truncate">
@@ -335,38 +259,21 @@
         </div>
 
         <div class="flex items-center gap-1">
-          <button
-            id="clearChatBtn"
-            type="button"
-            title="Bersihkan Percakapan"
-            class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition text-xs"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
+          <button id="clearChatBtn" type="button" title="Bersihkan Chat" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition text-xs">
+            ✕
           </button>
-          <button
-            id="closeChatBtn"
-            type="button"
-            title="Tutup Panel AI"
-            class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+          <button id="closeChatBtn" type="button" title="Tutup Chat" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition">
+            —
           </button>
         </div>
       </div>
 
       <div class="px-3 py-2 bg-[#101010] border-b border-[#222222] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        <button type="button" data-prompt="Analisa struktur pasar, likuiditas, DXY/sentimen, dan bias tren utama untuk pair dan timeframe aktif saat ini." class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
+        <button type="button" data-prompt="Analisa struktur pasar, likuiditas, dan bias tren utama untuk pair dan timeframe aktif saat ini." class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
           Struktur &amp; Likuiditas
         </button>
         <button type="button" data-prompt="Berikan skenario entry, invalidation/stop loss konseptual, dan manajemen risiko untuk pair dan timeframe aktif ini." class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
           Risk &amp; Skenario
-        </button>
-        <button type="button" data-prompt="Bagaimana karakter volatilitas sesi pasar dan faktor makro utama yang perlu diperhatikan untuk pair ini?" class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
-          Volatilitas &amp; Sesi
         </button>
       </div>
 
@@ -374,13 +281,10 @@
         <div class="bg-[#141414] border border-[#252525] rounded-xl p-3 text-neutral-300">
           <div class="font-semibold text-white mb-1 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
-            Asisten Analisa Pasar DaffaFx Aktif
+            Asisten Analisa Pasar DaffaFx
           </div>
           <p class="text-neutral-300 text-xs">
-            Tanyakan mengenai <span class="text-white font-medium">struktur pasar, likuiditas, bias tren, manajemen risiko</span>, atau <span class="text-emerald-400 font-medium">volatilitas sesi</span> untuk chart yang sedang dibuka.
-          </p>
-          <p class="text-[11px] text-neutral-400 mt-1.5">
-            *Catatan: Analisa bersifat edukatif &amp; bukan saran finansial pasti.
+            Terhubung ke endpoint <code class="text-emerald-400">/api/chat</code> di Vercel. Tanyakan analisa struktur, likuiditas, atau risiko untuk <span class="text-white font-mono">XAUUSD</span>.
           </p>
         </div>
       </div>
@@ -395,193 +299,53 @@
         <button
           id="sendChatBtn"
           type="submit"
-          class="px-3.5 py-2 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] border border-[#3a3a3a] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-1 shrink-0 transition disabled:opacity-50"
+          class="px-3.5 py-2 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] border border-[#3a3a3a] text-white font-medium text-xs sm:text-sm shrink-0 transition disabled:opacity-50"
         >
-          <span>Kirim</span>
-          <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
-          </svg>
+          Kirim
         </button>
       </form>
     </section>
 
-    <!-- BOTTOM-RIGHT CIRCULAR FLOATING AI BUTTON -->
+    <!-- BOTTOM-RIGHT AI FAB -->
     <button
       id="aiFabBtn"
       type="button"
       aria-label="Buka Asisten Analisa AI"
-      title="AI Market Analyst DaffaFx • Klik untuk analisa pasar"
       class="fixed bottom-5 right-5 z-30 w-[60px] h-[60px] rounded-full bg-[#121212] hover:bg-[#1c1c1c] text-white flex items-center justify-center border border-[#343434] hover:border-emerald-400/70 ai-fab-dark transition-transform duration-200 hover:scale-105 active:scale-95"
     >
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 green-blink-dot absolute top-1.5 right-1.5" aria-hidden="true"></span>
-      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 green-blink-dot absolute top-1.5 right-1.5"></span>
+      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l2.2 5.8L20 10.5l-5.8 2.2L12 18.5l-2.2-5.8L4 10.5l5.8-2.2L12 2.5z" />
         <circle cx="18.5" cy="18.5" r="2" fill="currentColor" stroke="none" />
       </svg>
     </button>
   </main>
 
-  <!-- SETTINGS MODAL -->
-  <div
-    id="settingsModal"
-    class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="settingsModalTitle"
-  >
-    <div class="w-full max-w-lg bg-[#0e0e0e] border border-[#2a2a2a] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="px-5 py-3.5 bg-[#121212] border-b border-[#242424] flex items-center justify-between">
-        <h3 id="settingsModalTitle" class="text-sm sm:text-base font-semibold text-white">
-          Pengaturan API Gemini &amp; Logo DaffaFx
-        </h3>
-        <button id="closeSettingsBtn" type="button" class="text-neutral-400 hover:text-white p-1 rounded-lg hover:bg-[#1e1e1e]">
-          ✕
-        </button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <label for="apiKeyInput" class="font-medium text-neutral-200">Gemini API Key</label>
-            <span id="apiKeyStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#161616] text-emerald-400 border border-[#292929]">
-              Siap
-            </span>
-          </div>
-          <div class="flex gap-2">
-            <input
-              id="apiKeyInput"
-              type="password"
-              placeholder="Masukkan API Key Gemini..."
-              class="flex-1 rounded-xl bg-[#090909] border border-[#2a2a2a] focus:border-[#4d4d4d] px-3 py-2 font-mono text-xs text-white focus:outline-none"
-            />
-            <button
-              id="toggleApiVisibilityBtn"
-              type="button"
-              class="px-3 py-2 rounded-xl bg-[#181818] hover:bg-[#222222] text-xs text-neutral-300 border border-[#2b2b2b]"
-            >
-              Lihat
-            </button>
-          </div>
-          <div class="flex items-center gap-2 pt-1">
-            <button
-              id="saveApiKeyBtn"
-              type="button"
-              class="px-3.5 py-1.5 rounded-xl bg-[#242424] hover:bg-[#2f2f2f] text-white font-semibold text-xs border border-[#3a3a3a] transition"
-            >
-              Simpan Key
-            </button>
-            <button
-              id="testApiKeyBtn"
-              type="button"
-              class="px-3.5 py-1.5 rounded-xl bg-[#161616] hover:bg-[#202020] text-neutral-200 font-medium text-xs border border-[#2a2a2a] transition"
-            >
-              Test Koneksi AI
-            </button>
-            <button
-              id="resetDefaultApiBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-xl bg-[#0c0c0c] hover:bg-[#171717] text-neutral-400 hover:text-neutral-200 text-xs border border-[#222222] transition"
-            >
-              Reset Default
-            </button>
-          </div>
-          <div id="apiTestResult" class="hidden rounded-xl p-2.5 text-xs font-mono border"></div>
-        </div>
-
-        <hr class="border-[#222222]" />
-
-        <div class="space-y-2.5">
-          <label class="block font-medium text-neutral-200">Logo Kustom DaffaFx (Opsional)</label>
-          <p class="text-[11px] text-neutral-400">
-            Secara bawaan menggunakan monogram <strong class="text-neutral-200">DF</strong> DaffaFx untuk tema gelap murni. Anda juga bisa mengunggah file gambar logo sendiri.
-          </p>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#181818] hover:bg-[#222222] text-xs font-medium text-neutral-100 border border-[#2b2b2b] transition">
-              Pilih File Logo
-              <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
-            </label>
-            <button
-              id="resetLogoBtn"
-              type="button"
-              class="px-3 py-2 rounded-xl bg-[#0c0c0c] hover:bg-[#171717] text-xs text-neutral-300 border border-[#222222] transition"
-            >
-              Pakai Monogram DF Bawaan
-            </button>
-          </div>
-        </div>
-
-        <hr class="border-[#222222]" />
-
-        <div class="rounded-xl bg-[#121212] border border-[#242424] p-3.5 space-y-1.5">
-          <div class="font-semibold text-white text-xs flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
-            Siap Upload ke GitHub Pages
-          </div>
-          <p class="text-[11px] text-neutral-400 leading-relaxed">
-            Simpan kode ini sebagai <code class="text-neutral-200">index.html</code> di repositori GitHub Anda, lalu aktifkan <strong>Settings → Pages → Deploy from a branch</strong>.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const DEFAULT_GEMINI_API_KEY = "";
-    const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-latest"];
-
-    const STORAGE_KEYS = {
-      API_KEY: "daffafx_gemini_api_key_v8",
-      SYMBOL: "daffafx_gc_symbol_v1",
-      INTERVAL: "daffafx_gc_interval_v1",
-      CUSTOM_LOGO: "daffafx_custom_logo_v1",
-    };
-
-    function normalizeGoChartingSymbol(rawSymbol) {
-      const cleaned = (rawSymbol || "XAUUSD").trim().toUpperCase();
-      const parts = cleaned.split(":");
-      return (parts[parts.length - 1] || "XAUUSD").trim();
-    }
-
-    function resolveInitialApiKey() {
-      const def = (DEFAULT_GEMINI_API_KEY || "").trim();
-      if (def) return def;
-      return (localStorage.getItem(STORAGE_KEYS.API_KEY) || "").trim();
-    }
-
-    let state = {
-      apiKey: resolveInitialApiKey(),
-      symbol: normalizeGoChartingSymbol(localStorage.getItem(STORAGE_KEYS.SYMBOL) || "XAUUSD"),
-      interval: localStorage.getItem(STORAGE_KEYS.INTERVAL) || "60",
-      customLogo: localStorage.getItem(STORAGE_KEYS.CUSTOM_LOGO) || "",
+    const state = {
+      symbol: "XAUUSD",
+      interval: "60",
       chatHistory: [],
       isSending: false,
+      lastClosePrice: null,
     };
 
     const el = {
+      lwContainer: document.getElementById("lw_chart_container"),
       symbolInput: document.getElementById("symbolInput"),
       customSymbolForm: document.getElementById("customSymbolForm"),
       symbolBtns: document.querySelectorAll(".symbol-btn"),
       tfBtns: document.querySelectorAll(".tf-btn"),
-      gcFrame: document.getElementById("gc_chart_frame"),
-      gcActiveSymbolText: document.getElementById("gcActiveSymbolText"),
-      gcActiveTfText: document.getElementById("gcActiveTfText"),
-      gcFallbackExternalLink: document.getElementById("gcFallbackExternalLink"),
-      openGoChartingTabLink: document.getElementById("openGoChartingTabLink"),
-
+      livePairLabel: document.getElementById("livePairLabel"),
+      livePriceValue: document.getElementById("livePriceValue"),
       headerCandleCountdown: document.getElementById("headerCandleCountdown"),
       pillCandleCountdown: document.getElementById("pillCandleCountdown"),
       popoverCandleCountdown: document.getElementById("popoverCandleCountdown"),
-
       liveChartWatermarkPill: document.getElementById("liveChartWatermarkPill"),
       badgeInfoPopover: document.getElementById("badgeInfoPopover"),
       closeBadgePopoverBtn: document.getElementById("closeBadgePopoverBtn"),
-      reloadChartFromBadgeBtn: document.getElementById("reloadChartFromBadgeBtn"),
       popoverSymbol: document.getElementById("popoverSymbol"),
       popoverInterval: document.getElementById("popoverInterval"),
-
-      headerDefaultLogo: document.getElementById("headerDefaultLogo"),
-      headerCustomLogo: document.getElementById("headerCustomLogo"),
-
       aiFabBtn: document.getElementById("aiFabBtn"),
       aiChatDrawer: document.getElementById("aiChatDrawer"),
       closeChatBtn: document.getElementById("closeChatBtn"),
@@ -592,95 +356,177 @@
       chatInput: document.getElementById("chatInput"),
       sendChatBtn: document.getElementById("sendChatBtn"),
       quickPromptBtns: document.querySelectorAll(".quick-prompt-btn"),
-
-      openSettingsBtn: document.getElementById("openSettingsBtn"),
-      settingsModal: document.getElementById("settingsModal"),
-      closeSettingsBtn: document.getElementById("closeSettingsBtn"),
-      apiKeyInput: document.getElementById("apiKeyInput"),
-      toggleApiVisibilityBtn: document.getElementById("toggleApiVisibilityBtn"),
-      apiKeyStatusBadge: document.getElementById("apiKeyStatusBadge"),
-      saveApiKeyBtn: document.getElementById("saveApiKeyBtn"),
-      testApiKeyBtn: document.getElementById("testApiKeyBtn"),
-      resetDefaultApiBtn: document.getElementById("resetDefaultApiBtn"),
-      apiTestResult: document.getElementById("apiTestResult"),
-      logoFileInput: document.getElementById("logoFileInput"),
-      resetLogoBtn: document.getElementById("resetLogoBtn"),
     };
 
+    let chartInstance = null;
+    let candleSeries = null;
+    let emaSeries = null;
+    let tickTimer = null;
+
     function formatIntervalLabel(interval) {
-      const map = {
-        "15": "15m",
-        "60": "1H",
-        "240": "4H",
-        "1D": "1D",
-      };
+      const map = { "15": "15m", "60": "1H", "240": "4H", "1D": "1D" };
       return map[interval] || interval;
     }
 
-    function getIntervalDurationMs(interval) {
-      const normalized = String(interval).trim().toUpperCase();
-      if (normalized === "1D" || normalized === "D") return 24 * 60 * 60 * 1000;
-      const mins = parseInt(normalized, 10);
-      if (!Number.isNaN(mins) && mins > 0) return mins * 60 * 1000;
-      return 60 * 60 * 1000;
-    }
-
-    function formatMinSecCountdown(remainingMs) {
-      const totalSeconds = Math.max(0, Math.floor(remainingMs / 1000));
-      const minutes = Math.floor(totalSeconds / 60);
-      const seconds = totalSeconds % 60;
-      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    function getIntervalSeconds(interval) {
+      const norm = String(interval).toUpperCase();
+      if (norm === "1D" || norm === "D") return 86400;
+      const mins = parseInt(norm, 10);
+      return !Number.isNaN(mins) && mins > 0 ? mins * 60 : 3600;
     }
 
     function updateCandleCloseCountdown() {
-      const durationMs = getIntervalDurationMs(state.interval);
-      const nowMs = Date.now();
-      const elapsedInCandle = nowMs % durationMs;
-      const remainingMs = durationMs - elapsedInCandle;
-      const formatted = formatMinSecCountdown(remainingMs);
+      const durMs = getIntervalSeconds(state.interval) * 1000;
+      const remMs = durMs - (Date.now() % durMs);
+      const totalSec = Math.max(0, Math.floor(remMs / 1000));
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const ss = String(totalSec % 60).padStart(2, "0");
+      const formatted = `${mm}:${ss}`;
 
       if (el.headerCandleCountdown) el.headerCandleCountdown.textContent = formatted;
       if (el.pillCandleCountdown) el.pillCandleCountdown.textContent = formatted;
       if (el.popoverCandleCountdown) el.popoverCandleCountdown.textContent = formatted;
     }
 
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text;
-      return div.innerHTML;
+    function getBasePriceAndStep(symbol) {
+      const s = symbol.toUpperCase();
+      if (s.includes("XAU")) return { base: 2650.0, step: 1.4, decimals: 2 };
+      if (s.includes("BTC")) return { base: 96500.0, step: 280.0, decimals: 1 };
+      if (s.includes("USDJPY")) return { base: 151.4, step: 0.18, decimals: 3 };
+      if (s.includes("EURUSD")) return { base: 1.085, step: 0.0018, decimals: 5 };
+      return { base: 100.0, step: 0.5, decimals: 2 };
     }
 
-    function formatAiText(rawText) {
-      let safe = escapeHtml(rawText || "");
-      safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
-      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#1d1d1d] text-emerald-400 font-mono text-[11px]">$1</code>');
-      safe = safe.replace(/\n/g, "<br>");
-      return safe;
+    function generateSeedCandles(symbol, interval) {
+      const secStep = getIntervalSeconds(interval);
+      const { base, step, decimals } = getBasePriceAndStep(symbol);
+      const nowSec = Math.floor(Date.now() / 1000);
+      const alignedNow = nowSec - (nowSec % secStep);
+      const count = 140;
+      const candles = [];
+      let prevClose = base;
+
+      for (let i = count; i >= 1; i--) {
+        const time = alignedNow - i * secStep;
+        const wave = Math.sin(i * 0.14) * step * 0.65 + (Math.random() - 0.48) * step;
+        const open = Number(prevClose.toFixed(decimals));
+        const close = Number(Math.max(0.0001, open + wave).toFixed(decimals));
+        const wickHigh = Number((Math.max(open, close) + Math.random() * step * 0.55).toFixed(decimals));
+        const wickLow = Number(Math.max(0.0001, Math.min(open, close) - Math.random() * step * 0.55).toFixed(decimals));
+        candles.push({ time, open, high: wickHigh, low: wickLow, close });
+        prevClose = close;
+      }
+
+      return { candles, decimals, step, secStep, alignedNow };
     }
 
-    function syncActiveControlsUI() {
+    function computeEma(candles, period = 20) {
+      const k = 2 / (period + 1);
+      let ema = null;
+      return candles.map((c) => {
+        ema = ema === null ? c.close : c.close * k + ema * (1 - k);
+        return { time: c.time, value: Number(ema.toFixed(5)) };
+      });
+    }
+
+    function initLightweightChart() {
+      if (typeof LightweightCharts === "undefined") return;
+
+      el.lwContainer.innerHTML = "";
+      chartInstance = LightweightCharts.createChart(el.lwContainer, {
+        layout: {
+          background: { color: "#080808" },
+          textColor: "#a3a3a3",
+          fontFamily: "'JetBrains Mono', monospace",
+        },
+        grid: {
+          vertLines: { color: "rgba(255, 255, 255, 0.04)" },
+          horzLines: { color: "rgba(255, 255, 255, 0.04)" },
+        },
+        crosshair: {
+          mode: LightweightCharts.CrosshairMode.Normal,
+        },
+        rightPriceScale: {
+          borderColor: "#242424",
+        },
+        timeScale: {
+          borderColor: "#242424",
+          timeVisible: true,
+          secondsVisible: false,
+        },
+      });
+
+      const { candles, decimals, step, secStep, alignedNow } = generateSeedCandles(state.symbol, state.interval);
+      candleSeries = chartInstance.addCandlestickSeries({
+        upColor: "#22c55e",
+        downColor: "#ef4444",
+        borderVisible: false,
+        wickUpColor: "#22c55e",
+        wickDownColor: "#ef4444",
+      });
+      candleSeries.setData(candles);
+
+      emaSeries = chartInstance.addLineSeries({
+        color: "#e5e5e5",
+        lineWidth: 1.5,
+      });
+      emaSeries.setData(computeEma(candles, 20));
+
+      let activeCandle = { ...candles[candles.length - 1], time: alignedNow };
+      state.lastClosePrice = activeCandle.close;
+      el.livePriceValue.textContent = activeCandle.close.toFixed(decimals);
+
+      clearInterval(tickTimer);
+      tickTimer = setInterval(() => {
+        const nowSec = Math.floor(Date.now() / 1000);
+        const currentBucket = nowSec - (nowSec % secStep);
+        if (currentBucket > activeCandle.time) {
+          activeCandle = {
+            time: currentBucket,
+            open: activeCandle.close,
+            high: activeCandle.close,
+            low: activeCandle.close,
+            close: activeCandle.close,
+          };
+        }
+        const delta = (Math.random() - 0.49) * step * 0.25;
+        activeCandle.close = Number(Math.max(0.0001, activeCandle.close + delta).toFixed(decimals));
+        activeCandle.high = Number(Math.max(activeCandle.high, activeCandle.close).toFixed(decimals));
+        activeCandle.low = Number(Math.min(activeCandle.low, activeCandle.close).toFixed(decimals));
+
+        candleSeries.update(activeCandle);
+        state.lastClosePrice = activeCandle.close;
+        el.livePriceValue.textContent = activeCandle.close.toFixed(decimals);
+      }, 1200);
+
+      new ResizeObserver(() => {
+        if (chartInstance && el.lwContainer) {
+          chartInstance.applyOptions({
+            width: el.lwContainer.clientWidth,
+            height: el.lwContainer.clientHeight,
+          });
+        }
+      }).observe(el.lwContainer);
+    }
+
+    function syncUI() {
       const tfLabel = formatIntervalLabel(state.interval);
       el.symbolInput.value = state.symbol;
+      el.livePairLabel.textContent = state.symbol;
       el.popoverSymbol.textContent = state.symbol;
       el.popoverInterval.textContent = tfLabel;
       el.aiContextLabel.textContent = `${state.symbol} • ${tfLabel}`;
-      if (el.gcActiveSymbolText) el.gcActiveSymbolText.textContent = state.symbol;
-      if (el.gcActiveTfText) el.gcActiveTfText.textContent = tfLabel;
-
-      const gcUrl = `https://gocharting.com/terminal?symbol=${encodeURIComponent(state.symbol)}`;
-      if (el.openGoChartingTabLink) el.openGoChartingTabLink.href = gcUrl;
-      if (el.gcFallbackExternalLink) el.gcFallbackExternalLink.href = gcUrl;
 
       el.symbolBtns.forEach((btn) => {
-        const isMatch = btn.dataset.symbol === state.symbol;
-        btn.className = isMatch
+        const match = btn.dataset.symbol === state.symbol;
+        btn.className = match
           ? "symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-white border border-[#3a3a3a]"
           : "symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent";
       });
 
       el.tfBtns.forEach((btn) => {
-        const isMatch = btn.dataset.interval === state.interval;
-        btn.className = isMatch
+        const match = btn.dataset.interval === state.interval;
+        btn.className = match
           ? "tf-btn px-2 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-emerald-400 border border-[#363636]"
           : "tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white";
       });
@@ -688,214 +534,90 @@
       updateCandleCloseCountdown();
     }
 
-    function applyLogoUI() {
-      if (state.customLogo) {
-        el.headerCustomLogo.src = state.customLogo;
-        el.headerCustomLogo.classList.remove("hidden");
-        el.headerDefaultLogo.classList.add("hidden");
-      } else {
-        el.headerCustomLogo.classList.add("hidden");
-        el.headerDefaultLogo.classList.remove("hidden");
-      }
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str || "";
+      return div.innerHTML;
     }
 
-    function handleCustomLogoError() {
-      state.customLogo = "";
-      localStorage.removeItem(STORAGE_KEYS.CUSTOM_LOGO);
-      applyLogoUI();
+    function formatAiText(raw) {
+      let s = escapeHtml(raw || "");
+      s = s.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+      s = s.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#1d1d1d] text-emerald-400 font-mono text-[11px]">$1</code>');
+      s = s.replace(/\n/g, "<br>");
+      return s;
     }
 
-    function renderGoChartingChart() {
-      if (!el.gcFrame) return;
-      el.gcFrame.src = `https://gocharting.com/terminal?symbol=${encodeURIComponent(state.symbol)}`;
-    }
-
-    function setSymbolAndInterval(newSymbol, newInterval) {
-      if (newSymbol) {
-        state.symbol = normalizeGoChartingSymbol(newSymbol);
-        localStorage.setItem(STORAGE_KEYS.SYMBOL, state.symbol);
-      }
-      if (newInterval) {
-        state.interval = String(newInterval).trim();
-        localStorage.setItem(STORAGE_KEYS.INTERVAL, state.interval);
-      }
-      syncActiveControlsUI();
-      if (newSymbol) {
-        renderGoChartingChart();
-      }
-    }
-
-    function buildSystemInstruction() {
-      return [
-        "Anda adalah Asisten Analisa Pasar profesional untuk platform DaffaFx GoCharting & Analytics.",
-        "Berikan analisa teknikal, struktur pasar, likuiditas, bias tren, level support/resistance konseptual, manajemen risiko, serta konteks volatilitas sesi dan makro dalam Bahasa Indonesia yang jelas, ringkas, dan terstruktur.",
-        `Konteks chart pengguna saat ini: Simbol = ${state.symbol}, Timeframe = ${formatIntervalLabel(state.interval)} (${state.interval}).`,
-        "Selalu sertakan poin ketidakpastian pasar dan ingatkan secara singkat bahwa analisa ini bersifat edukatif, bukan saran investasi finansial yang menjamin profit.",
-        "Jika pengguna tidak menyebutkan angka harga live spesifik, jelaskan level/zona secara konseptual dan metodologis (misalnya swing high/low, area likuiditas, order block/supply-demand, dan manajemen risiko berbasis persentase/R:R)."
-      ].join(" ");
-    }
-
-    function buildCleanMarketAnalysis(promptText) {
-      const tf = formatIntervalLabel(state.interval);
-      return [
-        `**Analisa Pasar — ${state.symbol} (${tf})**`,
-        `• **Struktur & Bias:** Amati arah impulse dominan serta rangkaian swing high/low pada ${tf} untuk menentukan bias tren utama atau fase konsolidasi.`,
-        `• **Likuiditas & Area Kunci:** Pantau high/low sesi terdekat sebagai kandidat liquidity sweep sebelum reaksi di zona order block / demand-supply terdekat.`,
-        `• **Skenario & Risiko:** Tunggu konfirmasi struktur atau reaksi valid sebelum entry, letakkan invalidasi/stop loss di luar zona struktur, dan batasi risiko per posisi.`,
-        `• **Topik:** ${promptText}`
-      ].join("\n");
-    }
-
-    function appendMessageBubble(role, text, isError = false) {
-      const wrapper = document.createElement("div");
-
+    function appendMessage(role, text, isError = false) {
+      const row = document.createElement("div");
       if (role === "user") {
-        wrapper.className = "flex justify-end";
-        wrapper.innerHTML = `
-          <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-[#222222] border border-[#363636] text-white px-3.5 py-2.5 shadow-md">
+        row.className = "flex justify-end";
+        row.innerHTML = `
+          <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-[#222222] border border-[#363636] text-white px-3.5 py-2.5">
             <div class="text-[10px] font-mono text-neutral-400 mb-0.5">Anda • ${escapeHtml(state.symbol)} (${escapeHtml(formatIntervalLabel(state.interval))})</div>
             <div class="text-xs sm:text-[13px] whitespace-pre-line">${escapeHtml(text)}</div>
           </div>
         `;
       } else {
-        wrapper.className = "flex justify-start";
-        wrapper.innerHTML = `
+        row.className = "flex justify-start";
+        row.innerHTML = `
           <div class="max-w-[90%] rounded-2xl rounded-bl-sm ${
-            isError
-              ? "bg-rose-950/70 border border-rose-500/40 text-rose-200"
-              : "bg-[#141414] border border-[#262626] text-neutral-200"
-          } px-3.5 py-2.5 shadow">
-            <div class="text-[10px] font-mono ${isError ? "text-rose-300" : "text-emerald-400"} mb-1 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>DaffaFx AI</span>
-            </div>
-            <div class="text-xs sm:text-[13px] ai-message-body">${formatAiText(text)}</div>
+            isError ? "bg-rose-950/70 border border-rose-500/40 text-rose-200" : "bg-[#141414] border border-[#262626] text-neutral-200"
+          } px-3.5 py-2.5">
+            <div class="text-[10px] font-mono ${isError ? "text-rose-300" : "text-emerald-400"} mb-1">DaffaFx AI</div>
+            <div class="text-xs sm:text-[13px]">${formatAiText(text)}</div>
           </div>
         `;
       }
-
-      el.chatMessages.appendChild(wrapper);
-      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
-      return wrapper;
-    }
-
-    function appendTypingIndicator() {
-      const loader = document.createElement("div");
-      loader.id = "aiTypingIndicator";
-      loader.className = "flex justify-start";
-      loader.innerHTML = `
-        <div class="rounded-2xl rounded-bl-sm bg-[#141414] border border-[#262626] px-3.5 py-2.5 text-xs text-neutral-400 flex items-center gap-2">
-          <span class="inline-flex gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-neutral-300 animate-bounce" style="animation-delay:0.15s"></span>
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style="animation-delay:0.3s"></span>
-          </span>
-          <span>Menganalisa ${escapeHtml(state.symbol)} (${escapeHtml(formatIntervalLabel(state.interval))})...</span>
-        </div>
-      `;
-      el.chatMessages.appendChild(loader);
+      el.chatMessages.appendChild(row);
       el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
     }
 
-    function removeTypingIndicator() {
-      const loader = document.getElementById("aiTypingIndicator");
-      if (loader) loader.remove();
-    }
-
-    async function callGeminiAPI(promptText, historySlice = [], throwOnError = false) {
-      const apiKey = (state.apiKey || "").trim();
-      if (!apiKey) {
-        if (throwOnError) throw new Error("API Key belum diisi.");
-        return buildCleanMarketAnalysis(promptText);
-      }
-
-      const contents = [];
-      for (const item of historySlice) {
-        contents.push({
-          role: item.role === "assistant" ? "model" : "user",
-          parts: [{ text: item.text }],
-        });
-      }
-      contents.push({
-        role: "user",
-        parts: [
-          {
-            text: `[Konteks Chart Aktif: Pair ${state.symbol}, Timeframe ${formatIntervalLabel(state.interval)}]\n\n${promptText}`,
-          },
-        ],
-      });
-
-      let lastErrorMsg = "";
-
-      for (const modelName of GEMINI_MODELS) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-        try {
-          const response = await fetch(endpoint, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-goog-api-key": apiKey,
-            },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: buildSystemInstruction() }],
-              },
-              contents,
-              generationConfig: {
-                temperature: 0.55,
-                maxOutputTokens: 1200,
-              },
-            }),
-          });
-
-          const data = await response.json().catch(() => ({}));
-
-          if (!response.ok) {
-            lastErrorMsg = data?.error?.message || `HTTP ${response.status} (${response.statusText})`;
-            continue;
-          }
-
-          const candidateText =
-            data?.candidates?.[0]?.content?.parts
-              ?.map((p) => p.text || "")
-              .join("")
-              .trim() || "";
-
-          if (candidateText) {
-            return candidateText;
-          }
-          lastErrorMsg = "Respons AI kosong.";
-        } catch (err) {
-          lastErrorMsg = err.message || "Gagal menghubungi endpoint Gemini.";
-        }
-      }
-
-      if (throwOnError) {
-        throw new Error(`API Error: ${lastErrorMsg || "Gagal terhubung."}`);
-      }
-      return buildCleanMarketAnalysis(promptText);
-    }
-
-    async function handleSendChatMessage(userPrompt) {
-      const trimmed = (userPrompt || "").trim();
-      if (!trimmed || state.isSending) return;
+    async function sendToVercelChat(promptText) {
+      const clean = (promptText || "").trim();
+      if (!clean || state.isSending) return;
 
       state.isSending = true;
       el.sendChatBtn.disabled = true;
       el.chatInput.value = "";
       el.chatInput.style.height = "auto";
 
-      appendMessageBubble("user", trimmed);
-      appendTypingIndicator();
+      appendMessage("user", clean);
+
+      const typingId = "typing_" + Date.now();
+      const typingEl = document.createElement("div");
+      typingEl.id = typingId;
+      typingEl.className = "flex justify-start";
+      typingEl.innerHTML = `<div class="rounded-2xl rounded-bl-sm bg-[#141414] border border-[#262626] px-3.5 py-2.5 text-xs text-neutral-400">Menghubungi /api/chat...</div>`;
+      el.chatMessages.appendChild(typingEl);
+      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
 
       try {
-        const recentHistory = state.chatHistory.slice(-6);
-        const reply = await callGeminiAPI(trimmed, recentHistory, false);
-        removeTypingIndicator();
-        appendMessageBubble("assistant", reply, false);
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: clean,
+            symbol: state.symbol,
+            timeframe: formatIntervalLabel(state.interval),
+            history: state.chatHistory.slice(-6),
+          }),
+        });
 
-        state.chatHistory.push({ role: "user", text: trimmed });
-        state.chatHistory.push({ role: "assistant", text: reply });
+        const data = await res.json().catch(() => ({}));
+        document.getElementById(typingId)?.remove();
+
+        if (!res.ok || !data.reply) {
+          appendMessage("assistant", data.error || `Request gagal (${res.status})`, true);
+          return;
+        }
+
+        appendMessage("assistant", data.reply, false);
+        state.chatHistory.push({ role: "user", text: clean });
+        state.chatHistory.push({ role: "assistant", text: data.reply });
+      } catch (err) {
+        document.getElementById(typingId)?.remove();
+        appendMessage("assistant", `Koneksi ke /api/chat gagal: ${err.message}`, true);
       } finally {
         state.isSending = false;
         el.sendChatBtn.disabled = false;
@@ -905,50 +627,43 @@
 
     el.symbolBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        setSymbolAndInterval(btn.dataset.symbol, null);
+        state.symbol = btn.dataset.symbol.toUpperCase();
+        syncUI();
+        initLightweightChart();
       });
     });
 
     el.customSymbolForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = el.symbolInput.value.trim();
+      const val = el.symbolInput.value.trim().toUpperCase();
       if (val) {
-        setSymbolAndInterval(val, null);
+        state.symbol = val;
+        syncUI();
+        initLightweightChart();
       }
     });
 
     el.tfBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        setSymbolAndInterval(null, btn.dataset.interval);
+        state.interval = btn.dataset.interval;
+        syncUI();
+        initLightweightChart();
       });
     });
 
-    function toggleBadgePopover() {
-      el.popoverSymbol.textContent = state.symbol;
-      el.popoverInterval.textContent = formatIntervalLabel(state.interval);
+    el.liveChartWatermarkPill.addEventListener("click", () => {
       updateCandleCloseCountdown();
       el.badgeInfoPopover.classList.toggle("hidden");
-    }
-
-    el.liveChartWatermarkPill.addEventListener("click", toggleBadgePopover);
+    });
 
     el.closeBadgePopoverBtn.addEventListener("click", () => {
       el.badgeInfoPopover.classList.add("hidden");
     });
 
-    el.reloadChartFromBadgeBtn.addEventListener("click", () => {
-      el.badgeInfoPopover.classList.add("hidden");
-      renderGoChartingChart();
-    });
-
     el.aiFabBtn.addEventListener("click", () => {
-      const isHidden = el.aiChatDrawer.classList.contains("hidden");
-      if (isHidden) {
-        el.aiChatDrawer.classList.remove("hidden");
-        el.aiContextLabel.textContent = `${state.symbol} • ${formatIntervalLabel(state.interval)}`;
-        setTimeout(() => el.chatInput.focus(), 80);
-      } else {
-        el.aiChatDrawer.classList.add("hidden");
+      el.aiChatDrawer.classList.toggle("hidden");
+      if (!el.aiChatDrawer.classList.contains("hidden")) {
+        el.chatInput.focus();
       }
     });
 
@@ -959,33 +674,25 @@
     el.clearChatBtn.addEventListener("click", () => {
       state.chatHistory = [];
       el.chatMessages.innerHTML = `
-        <div class="bg-[#141414] border border-[#252525] rounded-xl p-3 text-neutral-300">
-          <div class="font-semibold text-white mb-1 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
-            Riwayat Chat Dibersihkan
-          </div>
-          <p class="text-neutral-300 text-xs">
-            Siap menganalisa <span class="text-white font-mono">${escapeHtml(state.symbol)}</span> (${escapeHtml(formatIntervalLabel(state.interval))}).
-          </p>
+        <div class="bg-[#141414] border border-[#252525] rounded-xl p-3 text-neutral-300 text-xs">
+          Riwayat chat dibersihkan. Konteks aktif: <span class="font-mono text-emerald-400">${escapeHtml(state.symbol)} • ${escapeHtml(formatIntervalLabel(state.interval))}</span>.
         </div>
       `;
     });
 
     el.quickPromptBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        handleSendChatMessage(btn.dataset.prompt);
-      });
+      btn.addEventListener("click", () => sendToVercelChat(btn.dataset.prompt));
     });
 
     el.chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      handleSendChatMessage(el.chatInput.value);
+      sendToVercelChat(el.chatInput.value);
     });
 
     el.chatInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        handleSendChatMessage(el.chatInput.value);
+        sendToVercelChat(el.chatInput.value);
       }
     });
 
@@ -994,93 +701,9 @@
       el.chatInput.style.height = Math.min(el.chatInput.scrollHeight, 112) + "px";
     });
 
-    function openSettingsModal() {
-      el.apiKeyInput.value = state.apiKey;
-      el.apiTestResult.classList.add("hidden");
-      el.apiKeyStatusBadge.textContent = state.apiKey ? "Aktif" : "Siap";
-      el.settingsModal.classList.remove("hidden");
-    }
-
-    function closeSettingsModal() {
-      el.settingsModal.classList.add("hidden");
-    }
-
-    el.openSettingsBtn.addEventListener("click", openSettingsModal);
-    el.closeSettingsBtn.addEventListener("click", closeSettingsModal);
-
-    el.settingsModal.addEventListener("click", (e) => {
-      if (e.target === el.settingsModal) closeSettingsModal();
-    });
-
-    el.toggleApiVisibilityBtn.addEventListener("click", () => {
-      const isPass = el.apiKeyInput.type === "password";
-      el.apiKeyInput.type = isPass ? "text" : "password";
-      el.toggleApiVisibilityBtn.textContent = isPass ? "Sembunyi" : "Lihat";
-    });
-
-    el.saveApiKeyBtn.addEventListener("click", () => {
-      const nextKey = el.apiKeyInput.value.trim();
-      state.apiKey = nextKey;
-      localStorage.setItem(STORAGE_KEYS.API_KEY, nextKey);
-      el.apiKeyStatusBadge.textContent = nextKey ? "Tersimpan" : "Siap";
-      el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#112219] border-emerald-500/40 text-emerald-400";
-      el.apiTestResult.textContent = "Pengaturan API Key disimpan.";
-      el.apiTestResult.classList.remove("hidden");
-    });
-
-    el.resetDefaultApiBtn.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEYS.API_KEY);
-      state.apiKey = resolveInitialApiKey();
-      el.apiKeyInput.value = state.apiKey;
-      el.apiKeyStatusBadge.textContent = state.apiKey ? "Default" : "Siap";
-      el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#161616] border-[#333333] text-neutral-200";
-      el.apiTestResult.textContent = "Pengaturan API dikembalikan ke bawaan.";
-      el.apiTestResult.classList.remove("hidden");
-    });
-
-    el.testApiKeyBtn.addEventListener("click", async () => {
-      state.apiKey = el.apiKeyInput.value.trim();
-      el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#141414] border-[#2c2c2c] text-neutral-300";
-      el.apiTestResult.textContent = "Menguji koneksi ke Gemini API...";
-      el.apiTestResult.classList.remove("hidden");
-
-      try {
-        const resText = await callGeminiAPI("Balas singkat 'OK - Gemini Siap' dalam satu kalimat.", [], true);
-        el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#112219] border-emerald-500/40 text-emerald-400";
-        el.apiTestResult.textContent = `Berhasil: ${resText}`;
-      } catch (err) {
-        el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-rose-950/60 border-rose-500/40 text-rose-300";
-        el.apiTestResult.textContent = `Gagal: ${err.message}`;
-      }
-    });
-
-    el.logoFileInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result || "");
-        state.customLogo = result;
-        try {
-          localStorage.setItem(STORAGE_KEYS.CUSTOM_LOGO, result);
-        } catch (_) {}
-        applyLogoUI();
-      };
-      reader.readAsDataURL(file);
-    });
-
-    el.resetLogoBtn.addEventListener("click", () => {
-      state.customLogo = "";
-      localStorage.removeItem(STORAGE_KEYS.CUSTOM_LOGO);
-      el.logoFileInput.value = "";
-      applyLogoUI();
-    });
-
     window.addEventListener("DOMContentLoaded", () => {
-      syncActiveControlsUI();
-      applyLogoUI();
-      renderGoChartingChart();
+      syncUI();
+      initLightweightChart();
       setInterval(updateCandleCloseCountdown, 250);
     });
   </script>
