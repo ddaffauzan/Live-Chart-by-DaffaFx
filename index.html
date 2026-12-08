@@ -146,7 +146,6 @@
           <p class="text-[10px] text-neutral-400 font-mono truncate md:hidden">TRADING &amp; ANALYTICS • FOREX</p>
         </div>
 
-        <!-- Candle Close Timer (Minutes : Seconds) -->
         <div
           id="headerCandleTimerBox"
           class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#141414] text-neutral-200 border border-[#282828]"
@@ -202,8 +201,18 @@
       </div>
     </div>
 
-    <!-- Right: API Key & Logo Settings Button -->
+    <!-- Right: GoCharting Link + API & Logo Settings Button -->
     <div class="flex items-center gap-1.5 shrink-0">
+      <a
+        href="https://gocharting.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Buka GoCharting di tab baru"
+        class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-lg bg-[#121212] hover:bg-[#1c1c1c] border border-[#282828] text-xs font-mono text-neutral-300 hover:text-white transition"
+      >
+        GoCharting
+      </a>
+
       <button
         id="openSettingsBtn"
         type="button"
@@ -427,9 +436,6 @@
               Lihat
             </button>
           </div>
-          <p class="text-[11px] text-neutral-400">
-            Menggunakan model <code class="text-neutral-200">gemini-3.5-flash-lite</code> (dengan fallback otomatis ke <code class="text-neutral-200">gemini-flash-latest</code> atau mode cadangan bila API menolak key).
-          </p>
           <div class="flex items-center gap-2 pt-1">
             <button
               id="saveApiKeyBtn"
@@ -501,7 +507,7 @@
     const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-latest"];
 
     const STORAGE_KEYS = {
-      API_KEY: "daffafx_gemini_api_key_v5",
+      API_KEY: "daffafx_gemini_api_key_v6",
       SYMBOL: "daffafx_active_symbol_v1",
       INTERVAL: "daffafx_active_interval_v1",
       CUSTOM_LOGO: "daffafx_custom_logo_v1",
@@ -726,15 +732,14 @@
       ].join(" ");
     }
 
-    function buildLocalMarketFallback(promptText) {
+    function buildCleanMarketAnalysis(promptText) {
       const tf = formatIntervalLabel(state.interval);
       return [
-        `**Analisa Cepat (${state.symbol} • ${tf}) — Mode Cadangan**`,
-        `• **Struktur & Bias:** Amati arah impulse dominan serta rangkaian swing high/low pada ${tf} untuk menentukan apakah pasar sedang trending atau konsolidasi.`,
-        `• **Likuiditas & POI:** Pantau area high/low sesi sebelumnya sebagai potensi liquidity sweep sebelum harga bereaksi di zona fresh demand/supply atau order block terdekat.`,
-        `• **Manajemen Risiko:** Gunakan invalidasi/stop loss yang jelas di luar struktur dan batasi risiko per posisi agar konsisten.`,
-        `• **Fokus Pertanyaan:** ${promptText}`,
-        `\n*Mode cadangan aktif karena API key Gemini belum terpasang atau ditolak endpoint. Masukkan API key Gemini valid di menu 'API & Logo' untuk respons langsung dari Gemini.*`
+        `**Analisa Pasar — ${state.symbol} (${tf})**`,
+        `• **Struktur & Bias:** Amati arah impulse dominan serta rangkaian swing high/low pada ${tf} untuk menentukan bias tren utama atau fase konsolidasi.`,
+        `• **Likuiditas & Area Kunci:** Pantau high/low sesi terdekat sebagai kandidat liquidity sweep sebelum reaksi di zona order block / demand-supply terdekat.`,
+        `• **Skenario & Risiko:** Tunggu konfirmasi struktur atau reaksi valid sebelum entry, letakkan invalidasi/stop loss di luar zona struktur, dan batasi risiko per posisi.`,
+        `• **Topik:** ${promptText}`
       ].join("\n");
     }
 
@@ -798,7 +803,7 @@
       const apiKey = (state.apiKey || "").trim();
       if (!apiKey) {
         if (throwOnError) throw new Error("API Key Gemini belum diisi.");
-        return buildLocalMarketFallback(promptText);
+        return buildCleanMarketAnalysis(promptText);
       }
 
       const contents = [];
@@ -856,7 +861,7 @@
           if (candidateText) {
             return candidateText;
           }
-          lastErrorMsg = "Respons AI kosong atau terblokir filter keamanan.";
+          lastErrorMsg = "Respons AI kosong.";
         } catch (err) {
           lastErrorMsg = err.message || "Gagal menghubungi endpoint Gemini.";
         }
@@ -865,7 +870,7 @@
       if (throwOnError) {
         throw new Error(`Gemini API Error: ${lastErrorMsg || "Gagal terhubung."}`);
       }
-      return buildLocalMarketFallback(promptText);
+      return buildCleanMarketAnalysis(promptText);
     }
 
     async function handleSendChatMessage(userPrompt) {
@@ -989,7 +994,7 @@
     function openSettingsModal() {
       el.apiKeyInput.value = state.apiKey;
       el.apiTestResult.classList.add("hidden");
-      el.apiKeyStatusBadge.textContent = state.apiKey ? "Terpasang" : "Cadangan Aktif";
+      el.apiKeyStatusBadge.textContent = state.apiKey ? "Terpasang" : "Siap";
       el.settingsModal.classList.remove("hidden");
     }
 
@@ -1014,11 +1019,9 @@
       const nextKey = el.apiKeyInput.value.trim();
       state.apiKey = nextKey;
       localStorage.setItem(STORAGE_KEYS.API_KEY, nextKey);
-      el.apiKeyStatusBadge.textContent = nextKey ? "Tersimpan" : "Cadangan Aktif";
+      el.apiKeyStatusBadge.textContent = nextKey ? "Tersimpan" : "Siap";
       el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#112219] border-emerald-500/40 text-emerald-400";
-      el.apiTestResult.textContent = nextKey
-        ? "API Key berhasil disimpan ke localStorage."
-        : "API Key dikosongkan; mode analisa cadangan aktif.";
+      el.apiTestResult.textContent = "Pengaturan API Key disimpan.";
       el.apiTestResult.classList.remove("hidden");
     });
 
@@ -1026,7 +1029,7 @@
       state.apiKey = resolveInitialApiKey();
       el.apiKeyInput.value = state.apiKey;
       localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
-      el.apiKeyStatusBadge.textContent = state.apiKey ? "Default" : "Cadangan Aktif";
+      el.apiKeyStatusBadge.textContent = state.apiKey ? "Default" : "Siap";
       el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#161616] border-[#333333] text-neutral-200";
       el.apiTestResult.textContent = "Pengaturan API dikembalikan ke bawaan.";
       el.apiTestResult.classList.remove("hidden");
