@@ -1,0 +1,6 @@
+{
+  "name": "daffafx-lightweight-terminal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DaffaFx chart terminal with Lightweight Charts and Vercel serverless Gemini AI chat"
+}
