@@ -31,7 +31,7 @@
       width: 100%;
       height: 100%;
       background-color: #080808;
-      color: #f3f4f6;
+      color: #f4f4f5;
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
     }
@@ -39,7 +39,7 @@
       0%, 100% {
         opacity: 1;
         transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75), 0 0 10px rgba(34, 197, 94, 0.9);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75), 0 0 10px rgba(34, 197, 94, 0.95);
       }
       50% {
         opacity: 0.35;
@@ -55,7 +55,7 @@
       left: 52px;
       bottom: 8px;
       height: 30px;
-      min-width: 168px;
+      min-width: 170px;
       padding: 0 11px;
       background-color: #0d0d0d;
       border: 1px solid #262626;
@@ -65,14 +65,14 @@
       gap: 7px;
       z-index: 25;
       pointer-events: none;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
     }
     @media (max-width: 640px) {
       .tv-cover-badge {
         left: 46px;
         bottom: 6px;
         height: 26px;
-        min-width: 146px;
+        min-width: 148px;
         padding: 0 9px;
       }
     }
@@ -118,13 +118,13 @@
       </div>
     </div>
 
-    <!-- Pair & Interval Switcher -->
+    <!-- Pair & Timeframe Switcher -->
     <div class="flex items-center gap-1.5 sm:gap-2">
       <div class="hidden sm:flex items-center bg-panel border border-borderdark rounded-lg p-0.5" id="quickPairs">
-        <button type="button" data-symbol="OANDA:XAUUSD" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-100 text-zinc-950 transition">XAUUSD</button>
-        <button type="button" data-symbol="FX:EURUSD" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition">EURUSD</button>
-        <button type="button" data-symbol="FX:USDJPY" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition">USDJPY</button>
-        <button type="button" data-symbol="BINANCE:BTCUSDT" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition">BTCUSD</button>
+        <button type="button" data-symbol="OANDA:XAUUSD" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-100 text-zinc-950 transition cursor-pointer">XAUUSD</button>
+        <button type="button" data-symbol="FX:EURUSD" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition cursor-pointer">EURUSD</button>
+        <button type="button" data-symbol="FX:USDJPY" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition cursor-pointer">USDJPY</button>
+        <button type="button" data-symbol="BINANCE:BTCUSDT" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition cursor-pointer">BTCUSD</button>
       </div>
 
       <input
@@ -187,7 +187,7 @@
     </button>
   </main>
 
-  <!-- Panel / Modal Analisa Pasar AI -->
+  <!-- Panel Analisa Pasar AI -->
   <aside
     id="aiDrawer"
     class="fixed right-5 bottom-24 z-50 w-[calc(100vw-2.5rem)] max-w-md h-[72vh] max-h-[600px] bg-charcoal border border-borderdark rounded-2xl shadow-2xl flex flex-col overflow-hidden hidden"
@@ -236,7 +236,7 @@
     <div id="apiKeyBox" class="hidden px-4 py-2.5 bg-obsidian border-b border-borderdark space-y-1.5">
       <div class="flex items-center justify-between">
         <label for="geminiKeyInput" class="text-[11px] font-medium text-zinc-300">Gemini API Key</label>
-        <span id="keySourceHint" class="text-[10px] text-zinc-500">Tersimpan lokal di browser</span>
+        <span class="text-[10px] text-zinc-500">Tersimpan lokal di browser</span>
       </div>
       <div class="flex gap-1.5">
         <input
@@ -298,7 +298,7 @@
 
   <script>
     const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6JZKSBignZBwDDlj0iSDIRKRAAgCMWprmNtxnWGgly3qw";
-    const STORAGE_KEY = "daffafx_gemini_api_key_v2";
+    const STORAGE_KEY = "daffafx_gemini_api_key_v3";
     const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
 
     const state = {
@@ -340,64 +340,9 @@
       document.querySelectorAll(".pair-btn").forEach((btn) => {
         const active = btn.dataset.symbol.toUpperCase() === symbol.toUpperCase();
         btn.className = active
-          ? "pair-btn px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-100 text-zinc-950 transition"
-          : "pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition";
+          ? "pair-btn px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-100 text-zinc-950 transition cursor-pointer"
+          : "pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition cursor-pointer";
       });
-    }
-
-    function buildTradingViewEmbedHtml(symbol, interval) {
-      const widgetConfig = {
-        autosize: true,
-        symbol: symbol,
-        interval: interval,
-        timezone: "Asia/Jakarta",
-        theme: "dark",
-        style: "1",
-        locale: "id",
-        backgroundColor: "#080808",
-        gridColor: "rgba(38, 38, 38, 0.55)",
-        allow_symbol_change: true,
-        save_image: false,
-        calendar: false,
-        hide_side_toolbar: false,
-        support_host: "https://www.tradingview.com"
-      };
-
-      const encodedConfig = encodeURIComponent(JSON.stringify(widgetConfig));
-      return `<!DOCTYPE html>
-<html lang="id" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: #080808;
-      overflow: hidden;
-    }
-    .tradingview-widget-container {
-      width: 100%;
-      height: 100%;
-    }
-    .tradingview-widget-container__widget {
-      width: 100%;
-      height: 100%;
-    }
-  </style>
-</head>
-<body>
-  <div class="tradingview-widget-container">
-    <div class="tradingview-widget-container__widget"></div>
-    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>${JSON.stringify(widgetConfig)}</script>
-  </div>
-</body>
-</html>`.replace(
-        `<script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>${JSON.stringify(widgetConfig)}</script>`,
-        `<script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>\n  ${JSON.stringify(widgetConfig)}\n  </script>`
-      );
     }
 
     function renderChart(symbol, interval) {
@@ -409,13 +354,32 @@
       highlightQuickPair(cleanSymbol);
       updateContextLabel();
 
+      const tvConfig = {
+        autosize: true,
+        symbol: cleanSymbol,
+        interval: state.interval,
+        timezone: "Asia/Jakarta",
+        theme: "dark",
+        style: "1",
+        locale: "id",
+        backgroundColor: "#080808",
+        gridColor: "rgba(38, 38, 38, 0.5)",
+        allow_symbol_change: true,
+        save_image: false,
+        calendar: false,
+        hide_side_toolbar: false,
+        support_host: "https://www.tradingview.com"
+      };
+
+      const encoded = encodeURIComponent(JSON.stringify(tvConfig));
+      tvChartContainer.innerHTML = "";
+
       const iframe = document.createElement("iframe");
       iframe.className = "w-full h-full border-0 bg-obsidian block";
       iframe.setAttribute("allowtransparency", "true");
       iframe.setAttribute("scrolling", "no");
-      iframe.srcdoc = buildTradingViewEmbedHtml(cleanSymbol, state.interval);
+      iframe.src = `https://s.tradingview.com/widgetembed/?frameElementId=tv_daffafx_frame&symbol=${encodeURIComponent(cleanSymbol)}&interval=${encodeURIComponent(state.interval)}&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=080808&theme=dark&style=1&timezone=Asia%2FJakarta&studies=%5B%5D&withdateranges=1&hideideas=1&locale=id&utm_source=localhost&utm_medium=widget_new&utm_campaign=chart&utm_term=${encodeURIComponent(cleanSymbol)}#${encoded}`;
 
-      tvChartContainer.innerHTML = "";
       tvChartContainer.appendChild(iframe);
     }
 
@@ -446,10 +410,10 @@
 
     function buildLocalMarketFallback(userPrompt, symbol, timeframe) {
       return [
-        `Analisa Struktur & Skenario — ${symbol} (${timeframe})`,
+        "Analisa Struktur & Skenario — " + symbol + " (" + timeframe + ")",
         "",
         "1. Pemetaan Likuiditas & POI:",
-        `• Pantau area high/low sesi terdekat pada ${symbol} sebagai kandidat liquidity sweep sebelum impulse utama.`,
+        "• Pantau area high/low sesi terdekat pada " + symbol + " sebagai kandidat liquidity sweep sebelum impulse utama.",
         "• Tandai zona fresh Order Block / Fair Value Gap searah struktur mayor di timeframe yang lebih tinggi.",
         "",
         "2. Skenario Eksekusi:",
@@ -459,8 +423,8 @@
         "3. Manajemen Risiko:",
         "• Tetapkan invalidasi/stop loss yang jelas di luar struktur dan batasi risiko per posisi agar konsisten.",
         "",
-        `Pertanyaan: "${userPrompt}"`,
-        "(Catatan: Respons cadangan aktif karena koneksi API langsung ke Gemini ditolak/terblokir di lingkungan ini. Periksa API Key atau gunakan proxy backend bila diperlukan.)"
+        'Pertanyaan: "' + userPrompt + '"',
+        "(Catatan: Respons cadangan aktif karena koneksi langsung ke Gemini API diblokir/ditolak. Periksa API Key lewat tombol Key jika diperlukan.)"
       ].join("\n");
     }
 
@@ -468,10 +432,10 @@
       const tfLabel = intervalSelect.options[intervalSelect.selectedIndex]?.text || state.interval;
       const fullPrompt = [
         "Kamu adalah asisten analisa teknikal dan makro pasar keuangan yang ringkas, objektif, dan terstruktur dalam bahasa Indonesia.",
-        `Pair aktif: ${state.symbol}, Timeframe: ${tfLabel}.`,
+        "Pair aktif: " + state.symbol + ", Timeframe: " + tfLabel + ".",
         "Sertakan poin skenario bias, area likuiditas/POI kunci, konfirmasi entry, dan manajemen risiko. Tambahkan catatan singkat bahwa ini bukan saran finansial pasti.",
         "",
-        `Pertanyaan user: ${promptText}`
+        "Pertanyaan user: " + promptText
       ].join("\n");
 
       const bodyPayload = {
@@ -491,13 +455,13 @@
       let lastError = null;
 
       for (const model of GEMINI_MODELS) {
-        const endpoints = [];
+        const requests = [];
         if (key) {
-          endpoints.push({
+          requests.push({
             url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
             headers: { "Content-Type": "application/json" }
           });
-          endpoints.push({
+          requests.push({
             url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
             headers: {
               "Content-Type": "application/json",
@@ -506,7 +470,7 @@
           });
         }
 
-        for (const req of endpoints) {
+        for (const req of requests) {
           try {
             const res = await fetch(req.url, {
               method: "POST",
@@ -516,8 +480,7 @@
 
             const data = await res.json().catch(() => null);
             if (!res.ok) {
-              const errMsg = data?.error?.message || `HTTP ${res.status}`;
-              lastError = new Error(errMsg);
+              lastError = new Error(data?.error?.message || `HTTP ${res.status}`);
               if (res.status === 404) break;
               continue;
             }
@@ -533,7 +496,7 @@
         }
       }
 
-      throw lastError || new Error("Gagal terhubung ke layanan Gemini API.");
+      throw lastError || new Error("Gagal terhubung ke Gemini API.");
     }
 
     async function handleSendPrompt(rawText) {
