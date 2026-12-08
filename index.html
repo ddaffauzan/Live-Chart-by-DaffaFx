@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DaffaFx • Lightweight Terminal & AI</title>
+  <title>DaffaFx • Trading & Analytics</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lightweight-charts@4.1.7/dist/lightweight-charts.standalone.production.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -18,6 +17,13 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pitch: '#080808',
+            voidblack: '#0c0c0c',
+            carbon: '#111111',
+            graphite: '#161616',
+            ashline: '#242424',
           },
         },
       },
@@ -51,6 +57,17 @@
     ::-webkit-scrollbar-thumb {
       background: rgba(163, 163, 163, 0.25);
       border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 212, 212, 0.42);
+    }
+
+    #tv_chart_container,
+    #tv_chart_container > div,
+    #tv_chart_container iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
     }
 
     @keyframes emeraldBlink {
@@ -99,13 +116,13 @@
     }
   </style>
 </head>
-<body class="bg-[#080808] text-neutral-100 flex flex-col h-screen w-screen overflow-hidden">
+<body class="bg-[#080808] text-neutral-100 flex flex-col h-screen w-screen overflow-hidden select-none sm:select-auto">
 
-  <!-- TOP BAR -->
+  <!-- TOP NAVIGATION / CONTROL BAR -->
   <header class="h-14 shrink-0 bg-[#0c0c0c] border-b border-[#242424] px-3 sm:px-4 flex items-center justify-between gap-2 z-30">
-    <!-- Left: Logo + Brand + Close Countdown -->
+    <!-- Left: DaffaFx Monogram Logo + Brand Label + Candle Close Countdown -->
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-[#141414] border border-[#2c2c2c] flex items-center justify-center shrink-0">
+      <div class="w-9 h-9 rounded-xl bg-[#141414] border border-[#2c2c2c] flex items-center justify-center shrink-0" title="DaffaFx Trading & Analytics">
         <svg viewBox="0 0 100 100" class="w-6 h-6 text-white" fill="currentColor" aria-label="DaffaFx Logo">
           <path d="M18 16 H47 L18 63 Z" />
           <path d="M54 16 H85 L74 29 H57 L35 63 C47 63 56 54 62 42 L70 50 C61 67 45 77 22 77 L54 16 Z" />
@@ -118,15 +135,15 @@
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-sm sm:text-base tracking-tight text-white">DaffaFx</span>
             <span class="hidden md:inline-block text-[11px] font-mono font-medium text-neutral-400 tracking-wider">
-              • LIGHTWEIGHT CHARTS • VERCEL AI
+              • TRADINGVIEW • VERCEL AI
             </span>
           </div>
-          <p class="text-[10px] text-neutral-400 font-mono truncate md:hidden">LIGHTWEIGHT • VERCEL AI</p>
+          <p class="text-[10px] text-neutral-400 font-mono truncate md:hidden">TRADINGVIEW • VERCEL AI</p>
         </div>
 
         <div
           class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#141414] text-neutral-200 border border-[#282828]"
-          title="Sisa waktu menit dan detik sebelum candle close"
+          title="Sisa waktu menit dan detik sebelum candle saat ini close"
         >
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 green-blink-dot"></span>
           <span class="text-neutral-400">Close:</span>
@@ -135,19 +152,19 @@
       </div>
     </div>
 
-    <!-- Center: Pair Switcher + Custom Symbol + Timeframes -->
+    <!-- Center: Quick Symbol Switcher & Timeframe Buttons -->
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-      <div class="hidden sm:flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5">
-        <button data-symbol="XAUUSD" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-white border border-[#3a3a3a]">
+      <div id="symbolQuickGroup" class="hidden sm:flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5">
+        <button data-symbol="OANDA:XAUUSD" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-white border border-[#3a3a3a]">
           XAUUSD
         </button>
-        <button data-symbol="EURUSD" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
+        <button data-symbol="FX:EURUSD" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
           EURUSD
         </button>
-        <button data-symbol="USDJPY" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
+        <button data-symbol="FX:USDJPY" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
           USDJPY
         </button>
-        <button data-symbol="BTCUSD" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
+        <button data-symbol="BINANCE:BTCUSDT" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
           BTCUSD
         </button>
       </div>
@@ -156,20 +173,21 @@
         <input
           id="symbolInput"
           type="text"
-          value="XAUUSD"
-          placeholder="XAUUSD"
-          aria-label="Pair atau Simbol"
-          class="w-24 sm:w-28 bg-transparent px-2.5 py-1 text-xs font-mono text-neutral-100 placeholder-neutral-500 focus:outline-none uppercase"
+          value="OANDA:XAUUSD"
+          placeholder="OANDA:XAUUSD"
+          aria-label="Pair atau Simbol TradingView"
+          class="w-24 sm:w-32 bg-transparent px-2.5 py-1 text-xs font-mono text-neutral-100 placeholder-neutral-500 focus:outline-none uppercase"
         />
         <button
           type="submit"
           class="px-2 py-1 text-xs font-medium bg-[#1b1b1b] hover:bg-[#262626] text-neutral-200 transition"
+          title="Terapkan Simbol"
         >
           Go
         </button>
       </form>
 
-      <div class="flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5 shrink-0">
+      <div id="timeframeGroup" class="flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5 shrink-0">
         <button data-interval="15" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white">15m</button>
         <button data-interval="60" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-emerald-400 border border-[#363636]">1H</button>
         <button data-interval="240" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white">4H</button>
@@ -177,21 +195,20 @@
       </div>
     </div>
 
-    <!-- Right: Live Pair Price Pill -->
-    <div class="flex items-center gap-2 shrink-0">
-      <div class="px-2.5 py-1.5 rounded-lg bg-[#121212] border border-[#282828] text-xs font-mono flex items-center gap-2">
-        <span id="livePairLabel" class="text-neutral-400">XAUUSD</span>
-        <span id="livePriceValue" class="text-white font-semibold tabular-nums">---</span>
+    <!-- Right: Active Pair Status Pill -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div class="px-2.5 py-1.5 rounded-lg bg-[#121212] border border-[#282828] text-xs font-mono text-neutral-300">
+        <span id="headerPairLabel" class="text-emerald-400 font-semibold">OANDA:XAUUSD</span>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CHART AREA -->
+  <!-- MAIN WORKSPACE: TRADINGVIEW CHART + BOTTOM-LEFT BADGE + AI ANALYST -->
   <main class="relative flex-1 w-full h-full bg-[#080808] overflow-hidden">
-    <div id="lw_chart_container" class="w-full h-full"></div>
+    <div id="tv_chart_container" class="w-full h-full"></div>
 
-    <!-- BOTTOM-LEFT BADGE -->
-    <div class="fixed bottom-4 left-4 z-20 flex flex-col items-start gap-2">
+    <!-- BOTTOM-LEFT TRADINGVIEW LOGO COVER ("Live Chart by DaffaFx" + GREEN BLINK + CANDLE CLOSE) -->
+    <div class="fixed bottom-[42px] left-[54px] sm:left-[62px] z-20 flex flex-col items-start gap-2">
       <div
         id="badgeInfoPopover"
         class="hidden bg-[#111111] border border-[#2c2c2c] rounded-xl px-3.5 py-2.5 shadow-2xl text-xs max-w-[250px]"
@@ -204,7 +221,7 @@
           <button id="closeBadgePopoverBtn" class="text-neutral-400 hover:text-white text-xs">✕</button>
         </div>
         <p class="text-neutral-300 font-mono text-[11px]">
-          Pair: <span id="popoverSymbol" class="text-white font-semibold">XAUUSD</span>
+          Pair: <span id="popoverSymbol" class="text-white font-semibold">OANDA:XAUUSD</span>
         </p>
         <p class="text-neutral-300 font-mono text-[11px]">
           TF: <span id="popoverInterval" class="text-emerald-400 font-semibold">1H</span>
@@ -212,15 +229,22 @@
         <p class="text-neutral-300 font-mono text-[11px]">
           Close Candle: <span id="popoverCandleCountdown" class="text-emerald-400 font-semibold tabular-nums">--:--</span>
         </p>
+        <button
+          id="reloadChartFromBadgeBtn"
+          class="mt-2 w-full py-1 px-2 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] border border-[#303030] text-[11px] text-neutral-100 font-medium transition"
+        >
+          Refresh Chart View
+        </button>
       </div>
 
       <button
         id="liveChartWatermarkPill"
         type="button"
-        class="min-w-[196px] h-[34px] px-2.5 rounded-full bg-[#0c0c0c] hover:bg-[#141414] border border-[#262626] shadow-[0_6px_18px_rgba(0,0,0,0.9)] flex items-center justify-between gap-2 transition"
+        title="Live Chart by DaffaFx • Klik untuk info pair, close candle & refresh"
+        class="min-w-[196px] h-[34px] px-2.5 rounded-full bg-[#0c0c0c] hover:bg-[#141414] border border-[#262626] shadow-[0_6px_18px_rgba(0,0,0,0.9)] flex items-center justify-between gap-2 transition-all duration-200"
       >
         <span class="flex items-center gap-1.5 min-w-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot shrink-0"></span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot shrink-0" aria-hidden="true"></span>
           <span class="text-[11px] font-semibold tracking-tight text-white truncate">
             Live Chart by <span class="text-neutral-200 font-bold">DaffaFx</span>
           </span>
@@ -231,7 +255,7 @@
       </button>
     </div>
 
-    <!-- BOTTOM-RIGHT AI CHAT DRAWER -->
+    <!-- BOTTOM-RIGHT FLOATING AI MARKET ANALYST CHAT DRAWER -->
     <section
       id="aiChatDrawer"
       aria-label="Asisten Analisa Pasar AI DaffaFx"
@@ -242,6 +266,7 @@
           <div class="relative w-8 h-8 rounded-full bg-[#1a1a1a] border border-[#333333] flex items-center justify-center shrink-0">
             <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
             </svg>
             <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot absolute -top-0.5 -right-0.5"></span>
           </div>
@@ -253,27 +278,44 @@
               </span>
             </div>
             <p class="text-[11px] font-mono text-neutral-400 truncate">
-              Konteks: <span id="aiContextLabel" class="text-emerald-400">XAUUSD • 1H</span>
+              Konteks: <span id="aiContextLabel" class="text-emerald-400">OANDA:XAUUSD • 1H</span>
             </p>
           </div>
         </div>
 
         <div class="flex items-center gap-1">
-          <button id="clearChatBtn" type="button" title="Bersihkan Chat" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition text-xs">
-            ✕
+          <button
+            id="clearChatBtn"
+            type="button"
+            title="Bersihkan Percakapan"
+            class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition text-xs"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
           </button>
-          <button id="closeChatBtn" type="button" title="Tutup Chat" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition">
-            —
+          <button
+            id="closeChatBtn"
+            type="button"
+            title="Tutup Panel AI"
+            class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
       </div>
 
       <div class="px-3 py-2 bg-[#101010] border-b border-[#222222] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        <button type="button" data-prompt="Analisa struktur pasar, likuiditas, dan bias tren utama untuk pair dan timeframe aktif saat ini." class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
+        <button type="button" data-prompt="Analisa struktur pasar, likuiditas, DXY/sentimen, dan bias tren utama untuk pair dan timeframe aktif saat ini." class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
           Struktur &amp; Likuiditas
         </button>
         <button type="button" data-prompt="Berikan skenario entry, invalidation/stop loss konseptual, dan manajemen risiko untuk pair dan timeframe aktif ini." class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
           Risk &amp; Skenario
+        </button>
+        <button type="button" data-prompt="Bagaimana karakter volatilitas sesi pasar dan faktor makro utama yang perlu diperhatikan untuk pair ini?" class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
+          Volatilitas &amp; Sesi
         </button>
       </div>
 
@@ -281,10 +323,10 @@
         <div class="bg-[#141414] border border-[#252525] rounded-xl p-3 text-neutral-300">
           <div class="font-semibold text-white mb-1 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
-            Asisten Analisa Pasar DaffaFx
+            Asisten Analisa Pasar DaffaFx Aktif
           </div>
           <p class="text-neutral-300 text-xs">
-            Terhubung ke endpoint <code class="text-emerald-400">/api/chat</code> di Vercel. Tanyakan analisa struktur, likuiditas, atau risiko untuk <span class="text-white font-mono">XAUUSD</span>.
+            Terhubung ke <code class="text-emerald-400">/api/chat</code> di Vercel. Tanyakan mengenai <span class="text-white font-medium">struktur pasar, likuiditas, bias tren, manajemen risiko</span>, atau <span class="text-emerald-400 font-medium">volatilitas sesi</span> untuk chart yang sedang dibuka.
           </p>
         </div>
       </div>
@@ -299,53 +341,62 @@
         <button
           id="sendChatBtn"
           type="submit"
-          class="px-3.5 py-2 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] border border-[#3a3a3a] text-white font-medium text-xs sm:text-sm shrink-0 transition disabled:opacity-50"
+          class="px-3.5 py-2 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] border border-[#3a3a3a] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-1 shrink-0 transition disabled:opacity-50"
         >
-          Kirim
+          <span>Kirim</span>
+          <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
         </button>
       </form>
     </section>
 
-    <!-- BOTTOM-RIGHT AI FAB -->
+    <!-- BOTTOM-RIGHT CIRCULAR FLOATING AI BUTTON -->
     <button
       id="aiFabBtn"
       type="button"
       aria-label="Buka Asisten Analisa AI"
+      title="AI Market Analyst DaffaFx • Klik untuk analisa pasar"
       class="fixed bottom-5 right-5 z-30 w-[60px] h-[60px] rounded-full bg-[#121212] hover:bg-[#1c1c1c] text-white flex items-center justify-center border border-[#343434] hover:border-emerald-400/70 ai-fab-dark transition-transform duration-200 hover:scale-105 active:scale-95"
     >
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 green-blink-dot absolute top-1.5 right-1.5"></span>
-      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 green-blink-dot absolute top-1.5 right-1.5" aria-hidden="true"></span>
+      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l2.2 5.8L20 10.5l-5.8 2.2L12 18.5l-2.2-5.8L4 10.5l5.8-2.2L12 2.5z" />
         <circle cx="18.5" cy="18.5" r="2" fill="currentColor" stroke="none" />
       </svg>
     </button>
   </main>
 
+  <!-- TradingView Official Widget Script -->
+  <script src="https://s3.tradingview.com/tv.js"></script>
+
   <script>
     const state = {
-      symbol: "XAUUSD",
+      symbol: "OANDA:XAUUSD",
       interval: "60",
       chatHistory: [],
       isSending: false,
-      lastClosePrice: null,
     };
 
     const el = {
-      lwContainer: document.getElementById("lw_chart_container"),
       symbolInput: document.getElementById("symbolInput"),
       customSymbolForm: document.getElementById("customSymbolForm"),
       symbolBtns: document.querySelectorAll(".symbol-btn"),
       tfBtns: document.querySelectorAll(".tf-btn"),
-      livePairLabel: document.getElementById("livePairLabel"),
-      livePriceValue: document.getElementById("livePriceValue"),
+      tvContainer: document.getElementById("tv_chart_container"),
+      headerPairLabel: document.getElementById("headerPairLabel"),
+
       headerCandleCountdown: document.getElementById("headerCandleCountdown"),
       pillCandleCountdown: document.getElementById("pillCandleCountdown"),
       popoverCandleCountdown: document.getElementById("popoverCandleCountdown"),
+
       liveChartWatermarkPill: document.getElementById("liveChartWatermarkPill"),
       badgeInfoPopover: document.getElementById("badgeInfoPopover"),
       closeBadgePopoverBtn: document.getElementById("closeBadgePopoverBtn"),
+      reloadChartFromBadgeBtn: document.getElementById("reloadChartFromBadgeBtn"),
       popoverSymbol: document.getElementById("popoverSymbol"),
       popoverInterval: document.getElementById("popoverInterval"),
+
       aiFabBtn: document.getElementById("aiFabBtn"),
       aiChatDrawer: document.getElementById("aiChatDrawer"),
       closeChatBtn: document.getElementById("closeChatBtn"),
@@ -358,175 +409,75 @@
       quickPromptBtns: document.querySelectorAll(".quick-prompt-btn"),
     };
 
-    let chartInstance = null;
-    let candleSeries = null;
-    let emaSeries = null;
-    let tickTimer = null;
-
     function formatIntervalLabel(interval) {
-      const map = { "15": "15m", "60": "1H", "240": "4H", "1D": "1D" };
+      const map = {
+        "15": "15m",
+        "60": "1H",
+        "240": "4H",
+        "1D": "1D",
+      };
       return map[interval] || interval;
     }
 
-    function getIntervalSeconds(interval) {
-      const norm = String(interval).toUpperCase();
-      if (norm === "1D" || norm === "D") return 86400;
-      const mins = parseInt(norm, 10);
-      return !Number.isNaN(mins) && mins > 0 ? mins * 60 : 3600;
+    function getIntervalDurationMs(interval) {
+      const normalized = String(interval).trim().toUpperCase();
+      if (normalized === "1D" || normalized === "D") return 24 * 60 * 60 * 1000;
+      const mins = parseInt(normalized, 10);
+      if (!Number.isNaN(mins) && mins > 0) return mins * 60 * 1000;
+      return 60 * 60 * 1000;
+    }
+
+    function formatMinSecCountdown(remainingMs) {
+      const totalSeconds = Math.max(0, Math.floor(remainingMs / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
     }
 
     function updateCandleCloseCountdown() {
-      const durMs = getIntervalSeconds(state.interval) * 1000;
-      const remMs = durMs - (Date.now() % durMs);
-      const totalSec = Math.max(0, Math.floor(remMs / 1000));
-      const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
-      const ss = String(totalSec % 60).padStart(2, "0");
-      const formatted = `${mm}:${ss}`;
+      const durationMs = getIntervalDurationMs(state.interval);
+      const nowMs = Date.now();
+      const elapsedInCandle = nowMs % durationMs;
+      const remainingMs = durationMs - elapsedInCandle;
+      const formatted = formatMinSecCountdown(remainingMs);
 
       if (el.headerCandleCountdown) el.headerCandleCountdown.textContent = formatted;
       if (el.pillCandleCountdown) el.pillCandleCountdown.textContent = formatted;
       if (el.popoverCandleCountdown) el.popoverCandleCountdown.textContent = formatted;
     }
 
-    function getBasePriceAndStep(symbol) {
-      const s = symbol.toUpperCase();
-      if (s.includes("XAU")) return { base: 2650.0, step: 1.4, decimals: 2 };
-      if (s.includes("BTC")) return { base: 96500.0, step: 280.0, decimals: 1 };
-      if (s.includes("USDJPY")) return { base: 151.4, step: 0.18, decimals: 3 };
-      if (s.includes("EURUSD")) return { base: 1.085, step: 0.0018, decimals: 5 };
-      return { base: 100.0, step: 0.5, decimals: 2 };
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
     }
 
-    function generateSeedCandles(symbol, interval) {
-      const secStep = getIntervalSeconds(interval);
-      const { base, step, decimals } = getBasePriceAndStep(symbol);
-      const nowSec = Math.floor(Date.now() / 1000);
-      const alignedNow = nowSec - (nowSec % secStep);
-      const count = 140;
-      const candles = [];
-      let prevClose = base;
-
-      for (let i = count; i >= 1; i--) {
-        const time = alignedNow - i * secStep;
-        const wave = Math.sin(i * 0.14) * step * 0.65 + (Math.random() - 0.48) * step;
-        const open = Number(prevClose.toFixed(decimals));
-        const close = Number(Math.max(0.0001, open + wave).toFixed(decimals));
-        const wickHigh = Number((Math.max(open, close) + Math.random() * step * 0.55).toFixed(decimals));
-        const wickLow = Number(Math.max(0.0001, Math.min(open, close) - Math.random() * step * 0.55).toFixed(decimals));
-        candles.push({ time, open, high: wickHigh, low: wickLow, close });
-        prevClose = close;
-      }
-
-      return { candles, decimals, step, secStep, alignedNow };
+    function formatAiText(rawText) {
+      let safe = escapeHtml(rawText || "");
+      safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#1d1d1d] text-emerald-400 font-mono text-[11px]">$1</code>');
+      safe = safe.replace(/\n/g, "<br>");
+      return safe;
     }
 
-    function computeEma(candles, period = 20) {
-      const k = 2 / (period + 1);
-      let ema = null;
-      return candles.map((c) => {
-        ema = ema === null ? c.close : c.close * k + ema * (1 - k);
-        return { time: c.time, value: Number(ema.toFixed(5)) };
-      });
-    }
-
-    function initLightweightChart() {
-      if (typeof LightweightCharts === "undefined") return;
-
-      el.lwContainer.innerHTML = "";
-      chartInstance = LightweightCharts.createChart(el.lwContainer, {
-        layout: {
-          background: { color: "#080808" },
-          textColor: "#a3a3a3",
-          fontFamily: "'JetBrains Mono', monospace",
-        },
-        grid: {
-          vertLines: { color: "rgba(255, 255, 255, 0.04)" },
-          horzLines: { color: "rgba(255, 255, 255, 0.04)" },
-        },
-        crosshair: {
-          mode: LightweightCharts.CrosshairMode.Normal,
-        },
-        rightPriceScale: {
-          borderColor: "#242424",
-        },
-        timeScale: {
-          borderColor: "#242424",
-          timeVisible: true,
-          secondsVisible: false,
-        },
-      });
-
-      const { candles, decimals, step, secStep, alignedNow } = generateSeedCandles(state.symbol, state.interval);
-      candleSeries = chartInstance.addCandlestickSeries({
-        upColor: "#22c55e",
-        downColor: "#ef4444",
-        borderVisible: false,
-        wickUpColor: "#22c55e",
-        wickDownColor: "#ef4444",
-      });
-      candleSeries.setData(candles);
-
-      emaSeries = chartInstance.addLineSeries({
-        color: "#e5e5e5",
-        lineWidth: 1.5,
-      });
-      emaSeries.setData(computeEma(candles, 20));
-
-      let activeCandle = { ...candles[candles.length - 1], time: alignedNow };
-      state.lastClosePrice = activeCandle.close;
-      el.livePriceValue.textContent = activeCandle.close.toFixed(decimals);
-
-      clearInterval(tickTimer);
-      tickTimer = setInterval(() => {
-        const nowSec = Math.floor(Date.now() / 1000);
-        const currentBucket = nowSec - (nowSec % secStep);
-        if (currentBucket > activeCandle.time) {
-          activeCandle = {
-            time: currentBucket,
-            open: activeCandle.close,
-            high: activeCandle.close,
-            low: activeCandle.close,
-            close: activeCandle.close,
-          };
-        }
-        const delta = (Math.random() - 0.49) * step * 0.25;
-        activeCandle.close = Number(Math.max(0.0001, activeCandle.close + delta).toFixed(decimals));
-        activeCandle.high = Number(Math.max(activeCandle.high, activeCandle.close).toFixed(decimals));
-        activeCandle.low = Number(Math.min(activeCandle.low, activeCandle.close).toFixed(decimals));
-
-        candleSeries.update(activeCandle);
-        state.lastClosePrice = activeCandle.close;
-        el.livePriceValue.textContent = activeCandle.close.toFixed(decimals);
-      }, 1200);
-
-      new ResizeObserver(() => {
-        if (chartInstance && el.lwContainer) {
-          chartInstance.applyOptions({
-            width: el.lwContainer.clientWidth,
-            height: el.lwContainer.clientHeight,
-          });
-        }
-      }).observe(el.lwContainer);
-    }
-
-    function syncUI() {
+    function syncActiveControlsUI() {
       const tfLabel = formatIntervalLabel(state.interval);
       el.symbolInput.value = state.symbol;
-      el.livePairLabel.textContent = state.symbol;
+      el.headerPairLabel.textContent = state.symbol;
       el.popoverSymbol.textContent = state.symbol;
       el.popoverInterval.textContent = tfLabel;
       el.aiContextLabel.textContent = `${state.symbol} • ${tfLabel}`;
 
       el.symbolBtns.forEach((btn) => {
-        const match = btn.dataset.symbol === state.symbol;
-        btn.className = match
+        const isMatch = btn.dataset.symbol === state.symbol;
+        btn.className = isMatch
           ? "symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-white border border-[#3a3a3a]"
           : "symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent";
       });
 
       el.tfBtns.forEach((btn) => {
-        const match = btn.dataset.interval === state.interval;
-        btn.className = match
+        const isMatch = btn.dataset.interval === state.interval;
+        btn.className = isMatch
           ? "tf-btn px-2 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-emerald-400 border border-[#363636]"
           : "tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white";
       });
@@ -534,70 +485,135 @@
       updateCandleCloseCountdown();
     }
 
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str || "";
-      return div.innerHTML;
+    let chartRenderTimeout = null;
+
+    function renderTradingViewChart() {
+      clearTimeout(chartRenderTimeout);
+      chartRenderTimeout = setTimeout(() => {
+        try {
+          el.tvContainer.innerHTML = "";
+          if (typeof TradingView === "undefined" || !TradingView.widget) {
+            el.tvContainer.innerHTML = `
+              <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-neutral-400">
+                <p class="text-sm font-medium text-neutral-200 mb-1">Memuat widget TradingView...</p>
+                <p class="text-xs max-w-md">Jika widget belum muncul, periksa koneksi internet Anda lalu klik Refresh Chart.</p>
+                <button onclick="renderTradingViewChart()" class="mt-3 px-3.5 py-1.5 rounded-lg bg-[#222222] border border-[#3a3a3a] text-white text-xs font-semibold">
+                  Muat Ulang Chart
+                </button>
+              </div>
+            `;
+            return;
+          }
+
+          new TradingView.widget({
+            autosize: true,
+            symbol: state.symbol,
+            interval: state.interval,
+            timezone: "Asia/Jakarta",
+            theme: "dark",
+            style: "1",
+            locale: "id",
+            backgroundColor: "#0a0a0a",
+            gridColor: "rgba(255, 255, 255, 0.05)",
+            toolbar_bg: "#0c0c0c",
+            enable_publishing: false,
+            allow_symbol_change: true,
+            hide_side_toolbar: false,
+            save_image: true,
+            container_id: "tv_chart_container",
+            studies: ["MASimple@tv-basicstudies"],
+          });
+        } catch (err) {
+          console.error("TradingView render error:", err);
+        }
+      }, 60);
     }
 
-    function formatAiText(raw) {
-      let s = escapeHtml(raw || "");
-      s = s.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
-      s = s.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#1d1d1d] text-emerald-400 font-mono text-[11px]">$1</code>');
-      s = s.replace(/\n/g, "<br>");
-      return s;
+    function setSymbolAndInterval(newSymbol, newInterval) {
+      if (newSymbol) {
+        state.symbol = newSymbol.trim().toUpperCase();
+      }
+      if (newInterval) {
+        state.interval = String(newInterval).trim();
+      }
+      syncActiveControlsUI();
+      renderTradingViewChart();
     }
 
-    function appendMessage(role, text, isError = false) {
-      const row = document.createElement("div");
+    function appendMessageBubble(role, text, isError = false) {
+      const wrapper = document.createElement("div");
+
       if (role === "user") {
-        row.className = "flex justify-end";
-        row.innerHTML = `
-          <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-[#222222] border border-[#363636] text-white px-3.5 py-2.5">
+        wrapper.className = "flex justify-end";
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-[#222222] border border-[#363636] text-white px-3.5 py-2.5 shadow-md">
             <div class="text-[10px] font-mono text-neutral-400 mb-0.5">Anda • ${escapeHtml(state.symbol)} (${escapeHtml(formatIntervalLabel(state.interval))})</div>
             <div class="text-xs sm:text-[13px] whitespace-pre-line">${escapeHtml(text)}</div>
           </div>
         `;
       } else {
-        row.className = "flex justify-start";
-        row.innerHTML = `
+        wrapper.className = "flex justify-start";
+        wrapper.innerHTML = `
           <div class="max-w-[90%] rounded-2xl rounded-bl-sm ${
-            isError ? "bg-rose-950/70 border border-rose-500/40 text-rose-200" : "bg-[#141414] border border-[#262626] text-neutral-200"
-          } px-3.5 py-2.5">
-            <div class="text-[10px] font-mono ${isError ? "text-rose-300" : "text-emerald-400"} mb-1">DaffaFx AI</div>
-            <div class="text-xs sm:text-[13px]">${formatAiText(text)}</div>
+            isError
+              ? "bg-rose-950/70 border border-rose-500/40 text-rose-200"
+              : "bg-[#141414] border border-[#262626] text-neutral-200"
+          } px-3.5 py-2.5 shadow">
+            <div class="text-[10px] font-mono ${isError ? "text-rose-300" : "text-emerald-400"} mb-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>DaffaFx AI</span>
+            </div>
+            <div class="text-xs sm:text-[13px] ai-message-body">${formatAiText(text)}</div>
           </div>
         `;
       }
-      el.chatMessages.appendChild(row);
+
+      el.chatMessages.appendChild(wrapper);
+      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+      return wrapper;
+    }
+
+    function appendTypingIndicator() {
+      const loader = document.createElement("div");
+      loader.id = "aiTypingIndicator";
+      loader.className = "flex justify-start";
+      loader.innerHTML = `
+        <div class="rounded-2xl rounded-bl-sm bg-[#141414] border border-[#262626] px-3.5 py-2.5 text-xs text-neutral-400 flex items-center gap-2">
+          <span class="inline-flex gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-neutral-300 animate-bounce" style="animation-delay:0.15s"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style="animation-delay:0.3s"></span>
+          </span>
+          <span>Menganalisa ${escapeHtml(state.symbol)} (${escapeHtml(formatIntervalLabel(state.interval))})...</span>
+        </div>
+      `;
+      el.chatMessages.appendChild(loader);
       el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
     }
 
-    async function sendToVercelChat(promptText) {
-      const clean = (promptText || "").trim();
-      if (!clean || state.isSending) return;
+    function removeTypingIndicator() {
+      const loader = document.getElementById("aiTypingIndicator");
+      if (loader) loader.remove();
+    }
+
+    async function handleSendChatMessage(userPrompt) {
+      const trimmed = (userPrompt || "").trim();
+      if (!trimmed || state.isSending) return;
 
       state.isSending = true;
       el.sendChatBtn.disabled = true;
       el.chatInput.value = "";
       el.chatInput.style.height = "auto";
 
-      appendMessage("user", clean);
-
-      const typingId = "typing_" + Date.now();
-      const typingEl = document.createElement("div");
-      typingEl.id = typingId;
-      typingEl.className = "flex justify-start";
-      typingEl.innerHTML = `<div class="rounded-2xl rounded-bl-sm bg-[#141414] border border-[#262626] px-3.5 py-2.5 text-xs text-neutral-400">Menghubungi /api/chat...</div>`;
-      el.chatMessages.appendChild(typingEl);
-      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+      appendMessageBubble("user", trimmed);
+      appendTypingIndicator();
 
       try {
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            message: clean,
+            message: trimmed,
             symbol: state.symbol,
             timeframe: formatIntervalLabel(state.interval),
             history: state.chatHistory.slice(-6),
@@ -605,19 +621,19 @@
         });
 
         const data = await res.json().catch(() => ({}));
-        document.getElementById(typingId)?.remove();
+        removeTypingIndicator();
 
         if (!res.ok || !data.reply) {
-          appendMessage("assistant", data.error || `Request gagal (${res.status})`, true);
+          appendMessageBubble("assistant", data.error || `Gagal menghubungi AI (${res.status}).`, true);
           return;
         }
 
-        appendMessage("assistant", data.reply, false);
-        state.chatHistory.push({ role: "user", text: clean });
+        appendMessageBubble("assistant", data.reply, false);
+        state.chatHistory.push({ role: "user", text: trimmed });
         state.chatHistory.push({ role: "assistant", text: data.reply });
       } catch (err) {
-        document.getElementById(typingId)?.remove();
-        appendMessage("assistant", `Koneksi ke /api/chat gagal: ${err.message}`, true);
+        removeTypingIndicator();
+        appendMessageBubble("assistant", `Koneksi ke /api/chat gagal: ${err.message}`, true);
       } finally {
         state.isSending = false;
         el.sendChatBtn.disabled = false;
@@ -627,31 +643,27 @@
 
     el.symbolBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.symbol = btn.dataset.symbol.toUpperCase();
-        syncUI();
-        initLightweightChart();
+        setSymbolAndInterval(btn.dataset.symbol, null);
       });
     });
 
     el.customSymbolForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const val = el.symbolInput.value.trim().toUpperCase();
+      const val = el.symbolInput.value.trim();
       if (val) {
-        state.symbol = val;
-        syncUI();
-        initLightweightChart();
+        setSymbolAndInterval(val, null);
       }
     });
 
     el.tfBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.interval = btn.dataset.interval;
-        syncUI();
-        initLightweightChart();
+        setSymbolAndInterval(null, btn.dataset.interval);
       });
     });
 
     el.liveChartWatermarkPill.addEventListener("click", () => {
+      el.popoverSymbol.textContent = state.symbol;
+      el.popoverInterval.textContent = formatIntervalLabel(state.interval);
       updateCandleCloseCountdown();
       el.badgeInfoPopover.classList.toggle("hidden");
     });
@@ -660,10 +672,19 @@
       el.badgeInfoPopover.classList.add("hidden");
     });
 
+    el.reloadChartFromBadgeBtn.addEventListener("click", () => {
+      el.badgeInfoPopover.classList.add("hidden");
+      renderTradingViewChart();
+    });
+
     el.aiFabBtn.addEventListener("click", () => {
-      el.aiChatDrawer.classList.toggle("hidden");
-      if (!el.aiChatDrawer.classList.contains("hidden")) {
-        el.chatInput.focus();
+      const isHidden = el.aiChatDrawer.classList.contains("hidden");
+      if (isHidden) {
+        el.aiChatDrawer.classList.remove("hidden");
+        el.aiContextLabel.textContent = `${state.symbol} • ${formatIntervalLabel(state.interval)}`;
+        setTimeout(() => el.chatInput.focus(), 80);
+      } else {
+        el.aiChatDrawer.classList.add("hidden");
       }
     });
 
@@ -674,25 +695,33 @@
     el.clearChatBtn.addEventListener("click", () => {
       state.chatHistory = [];
       el.chatMessages.innerHTML = `
-        <div class="bg-[#141414] border border-[#252525] rounded-xl p-3 text-neutral-300 text-xs">
-          Riwayat chat dibersihkan. Konteks aktif: <span class="font-mono text-emerald-400">${escapeHtml(state.symbol)} • ${escapeHtml(formatIntervalLabel(state.interval))}</span>.
+        <div class="bg-[#141414] border border-[#252525] rounded-xl p-3 text-neutral-300">
+          <div class="font-semibold text-white mb-1 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
+            Riwayat Chat Dibersihkan
+          </div>
+          <p class="text-neutral-300 text-xs">
+            Siap menganalisa <span class="text-white font-mono">${escapeHtml(state.symbol)}</span> (${escapeHtml(formatIntervalLabel(state.interval))}).
+          </p>
         </div>
       `;
     });
 
     el.quickPromptBtns.forEach((btn) => {
-      btn.addEventListener("click", () => sendToVercelChat(btn.dataset.prompt));
+      btn.addEventListener("click", () => {
+        handleSendChatMessage(btn.dataset.prompt);
+      });
     });
 
     el.chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      sendToVercelChat(el.chatInput.value);
+      handleSendChatMessage(el.chatInput.value);
     });
 
     el.chatInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        sendToVercelChat(el.chatInput.value);
+        handleSendChatMessage(el.chatInput.value);
       }
     });
 
@@ -702,8 +731,8 @@
     });
 
     window.addEventListener("DOMContentLoaded", () => {
-      syncUI();
-      initLightweightChart();
+      syncActiveControlsUI();
+      renderTradingViewChart();
       setInterval(updateCandleCloseCountdown, 250);
     });
   </script>
