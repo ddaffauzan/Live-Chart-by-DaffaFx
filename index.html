@@ -3,602 +3,1067 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DaffaFx — Live Chart & AI Market Analyst</title>
+  <title>DaffaFx • Trading & Analytics</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
           colors: {
-            obsidian: '#080808',
-            charcoal: '#0d0d0d',
-            panel: '#121212',
-            surface: '#171717',
-            borderdark: '#242424'
-          }
-        }
-      }
+            pitch: '#080808',
+            voidblack: '#0c0c0c',
+            carbon: '#111111',
+            graphite: '#161616',
+            ashline: '#242424',
+          },
+        },
+      },
     };
   </script>
+
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
-    html, body {
+
+    html,
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       background-color: #080808;
-      color: #f4f4f5;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f5f5f5;
+      font-family: 'Inter', system-ui, sans-serif;
       overflow: hidden;
     }
-    @keyframes greenPulse {
-      0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75), 0 0 10px rgba(34, 197, 94, 0.95);
-      }
-      50% {
-        opacity: 0.35;
-        transform: scale(0.82);
-        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0), 0 0 4px rgba(34, 197, 94, 0.4);
-      }
-    }
-    .live-dot {
-      animation: greenPulse 1.4s infinite ease-in-out;
-    }
-    .tv-cover-badge {
-      position: absolute;
-      left: 52px;
-      bottom: 8px;
-      height: 30px;
-      min-width: 170px;
-      padding: 0 11px;
-      background-color: #0d0d0d;
-      border: 1px solid #262626;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      z-index: 25;
-      pointer-events: none;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
-    }
-    @media (max-width: 640px) {
-      .tv-cover-badge {
-        left: 46px;
-        bottom: 6px;
-        height: 26px;
-        min-width: 148px;
-        padding: 0 9px;
-      }
-    }
+
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0d0d0d;
+      background: rgba(17, 17, 17, 0.7);
     }
     ::-webkit-scrollbar-thumb {
-      background: #282828;
+      background: rgba(163, 163, 163, 0.25);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #3a3a3a;
+      background: rgba(212, 212, 212, 0.42);
+    }
+
+    #tv_chart_container,
+    #tv_chart_container > div,
+    #tv_chart_container iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+    }
+
+    @keyframes emeraldBlink {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75), 0 0 10px rgba(34, 197, 94, 0.85);
+      }
+      50% {
+        opacity: 0.35;
+        transform: scale(0.84);
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0), 0 0 4px rgba(16, 185, 129, 0.35);
+      }
+    }
+
+    .green-blink-dot {
+      animation: emeraldBlink 1.35s infinite ease-in-out;
+    }
+
+    @keyframes darkAiPulse {
+      0%, 100% {
+        box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.85), 0 0 0 0 rgba(34, 197, 94, 0.25);
+      }
+      50% {
+        box-shadow: 0 14px 34px -4px rgba(0, 0, 0, 0.95), 0 0 0 7px rgba(34, 197, 94, 0);
+      }
+    }
+
+    .ai-fab-dark {
+      animation: darkAiPulse 2.8s infinite ease-in-out;
+    }
+
+    .chat-drawer-enter {
+      animation: drawerSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes drawerSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
   </style>
 </head>
-<body class="bg-obsidian text-zinc-100 flex flex-col h-screen w-screen overflow-hidden select-none">
+<body class="bg-[#080808] text-neutral-100 flex flex-col h-screen w-screen overflow-hidden select-none sm:select-auto">
 
-  <!-- Top Header -->
-  <header class="h-14 shrink-0 bg-charcoal border-b border-borderdark px-3 sm:px-5 flex items-center justify-between gap-3 z-30">
-    <!-- Pojok Kiri Atas: Logo DaffaFx -->
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-9 h-9 rounded-lg bg-panel border border-borderdark flex items-center justify-center shrink-0">
-        <svg viewBox="0 0 100 100" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo DaffaFx">
-          <path d="M22 22H52L37 44H22V22Z" fill="#F4F4F5"/>
-          <path d="M56 22H80L64 38H48L56 22Z" fill="#F4F4F5"/>
-          <path d="M44 43H74L65 55H49L35 78H20L44 43Z" fill="#F4F4F5"/>
-          <path d="M53 58C66 58 75 65 75 78H56C56 72 52 69 45 69L53 58Z" fill="#D4D4D8"/>
+  <!-- TOP NAVIGATION / CONTROL BAR -->
+  <header class="h-14 shrink-0 bg-[#0c0c0c] border-b border-[#242424] px-3 sm:px-4 flex items-center justify-between gap-2 z-30">
+    <!-- Left: DaffaFx Monogram Logo + Brand Label + Candle Close Countdown -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div
+        id="headerLogoWrapper"
+        class="w-9 h-9 rounded-xl bg-[#141414] border border-[#2c2c2c] flex items-center justify-center shrink-0 overflow-hidden"
+        title="DaffaFx Trading & Analytics"
+      >
+        <svg id="headerDefaultLogo" viewBox="0 0 100 100" class="w-6 h-6 text-white" fill="currentColor" aria-label="DaffaFx Logo">
+          <path d="M18 16 H47 L18 63 Z" />
+          <path d="M54 16 H85 L74 29 H57 L35 63 C47 63 56 54 62 42 L70 50 C61 67 45 77 22 77 L54 16 Z" />
+          <path d="M55 40 H75 L70 51 H49 Z" />
         </svg>
+        <img id="headerCustomLogo" src="" alt="Custom Logo" class="w-full h-full object-cover hidden" onerror="handleCustomLogoError()" />
       </div>
-      <div class="leading-tight truncate">
-        <div class="flex items-center gap-2">
-          <span class="font-bold tracking-tight text-sm sm:text-base text-white">DaffaFx</span>
-          <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full bg-panel border border-borderdark text-zinc-300">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
-            LIVE
-          </span>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="leading-tight truncate">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-sm sm:text-base tracking-tight text-white">DaffaFx</span>
+            <span class="hidden md:inline-block text-[11px] font-mono font-medium text-neutral-400 tracking-wider">
+              • TRADING &amp; ANALYTICS • FOREX
+            </span>
+          </div>
+          <p class="text-[10px] text-neutral-400 font-mono truncate md:hidden">TRADING &amp; ANALYTICS • FOREX</p>
         </div>
-        <p class="text-[11px] text-zinc-400 truncate">Trading &amp; Analytics • Dark Terminal</p>
+
+        <!-- Candle Close Timer (Minutes : Seconds) -->
+        <div
+          id="headerCandleTimerBox"
+          class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#141414] text-neutral-200 border border-[#282828]"
+          title="Sisa waktu menit dan detik sebelum candle saat ini close"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 green-blink-dot"></span>
+          <span class="text-neutral-400">Close:</span>
+          <span id="headerCandleCountdown" class="text-emerald-400 font-semibold tabular-nums">--:--</span>
+        </div>
       </div>
     </div>
 
-    <!-- Pair & Timeframe Switcher -->
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <div class="hidden sm:flex items-center bg-panel border border-borderdark rounded-lg p-0.5" id="quickPairs">
-        <button type="button" data-symbol="OANDA:XAUUSD" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-100 text-zinc-950 transition cursor-pointer">XAUUSD</button>
-        <button type="button" data-symbol="FX:EURUSD" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition cursor-pointer">EURUSD</button>
-        <button type="button" data-symbol="FX:USDJPY" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition cursor-pointer">USDJPY</button>
-        <button type="button" data-symbol="BINANCE:BTCUSDT" class="pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition cursor-pointer">BTCUSD</button>
+    <!-- Center: Quick Symbol Switcher & Timeframe Buttons -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div id="symbolQuickGroup" class="hidden sm:flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5">
+        <button data-symbol="OANDA:XAUUSD" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-white border border-[#3a3a3a]">
+          XAUUSD
+        </button>
+        <button data-symbol="FX:EURUSD" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
+          EURUSD
+        </button>
+        <button data-symbol="FX:USDJPY" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
+          USDJPY
+        </button>
+        <button data-symbol="BINANCE:BTCUSDT" class="symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent">
+          BTCUSD
+        </button>
       </div>
 
-      <input
-        id="symbolInput"
-        type="text"
-        value="OANDA:XAUUSD"
-        aria-label="Simbol Pair"
-        class="w-28 sm:w-36 h-8 px-2.5 text-xs bg-panel border border-borderdark rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 uppercase"
-        placeholder="OANDA:XAUUSD"
-      />
+      <form id="customSymbolForm" class="flex items-center bg-[#121212] border border-[#242424] focus-within:border-[#4a4a4a] rounded-lg overflow-hidden">
+        <input
+          id="symbolInput"
+          type="text"
+          value="OANDA:XAUUSD"
+          placeholder="OANDA:XAUUSD"
+          aria-label="Pair atau Simbol TradingView"
+          class="w-24 sm:w-32 bg-transparent px-2.5 py-1 text-xs font-mono text-neutral-100 placeholder-neutral-500 focus:outline-none uppercase"
+        />
+        <button
+          type="submit"
+          class="px-2 py-1 text-xs font-medium bg-[#1b1b1b] hover:bg-[#262626] text-neutral-200 transition"
+          title="Terapkan Simbol"
+        >
+          Go
+        </button>
+      </form>
 
-      <select
-        id="intervalSelect"
-        aria-label="Timeframe"
-        class="h-8 px-2 text-xs bg-panel border border-borderdark rounded-lg text-zinc-100 focus:outline-none focus:border-zinc-500 cursor-pointer"
-      >
-        <option value="1">M1</option>
-        <option value="5">M5</option>
-        <option value="15" selected>M15</option>
-        <option value="60">H1</option>
-        <option value="240">H4</option>
-        <option value="D">D1</option>
-      </select>
+      <div id="timeframeGroup" class="flex items-center bg-[#121212] border border-[#242424] rounded-lg p-0.5 shrink-0">
+        <button data-interval="15" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white">15m</button>
+        <button data-interval="60" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-emerald-400 border border-[#363636]">1H</button>
+        <button data-interval="240" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white">4H</button>
+        <button data-interval="1D" class="tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white">1D</button>
+      </div>
+    </div>
 
+    <!-- Right: API Key & Logo Settings Button -->
+    <div class="flex items-center gap-1.5 shrink-0">
       <button
-        id="applyChartBtn"
+        id="openSettingsBtn"
         type="button"
-        class="h-8 px-3 text-xs font-semibold rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white active:scale-[0.99] transition cursor-pointer shrink-0"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#121212] hover:bg-[#1c1c1c] border border-[#282828] text-xs font-medium text-neutral-200 transition"
+        title="Pengaturan Gemini API Key & Logo DaffaFx"
       >
-        Muat
+        <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="hidden sm:inline">API &amp; Logo</span>
       </button>
     </div>
   </header>
 
-  <!-- Main Chart Workspace -->
-  <main class="relative flex-1 w-full h-full bg-obsidian overflow-hidden">
-    <div id="tvChartContainer" class="w-full h-full"></div>
+  <!-- MAIN WORKSPACE: TRADINGVIEW CHART + BOTTOM-LEFT WATERMARK COVER & BADGE + AI ANALYST -->
+  <main class="relative flex-1 w-full h-full bg-[#080808] overflow-hidden">
+    <div id="tv_chart_container" class="w-full h-full"></div>
 
-    <!-- Penutup Logo Pojok Kiri Bawah: Live Chart by DaffaFx + Kelap-Kelip Hijau -->
-    <div class="tv-cover-badge" aria-hidden="true">
-      <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot shrink-0"></span>
-      <span class="text-[11px] sm:text-xs font-semibold tracking-wide text-zinc-100 whitespace-nowrap">
-        Live Chart by DaffaFx
-      </span>
+    <!-- BOTTOM-LEFT TRADINGVIEW LOGO COVER ("Live Chart by DaffaFx" + GREEN BLINK + CANDLE CLOSE) -->
+    <div class="fixed bottom-[42px] left-[54px] sm:left-[62px] z-20 flex flex-col items-start gap-2">
+      <div
+        id="badgeInfoPopover"
+        class="hidden bg-[#111111] border border-[#2c2c2c] rounded-xl px-3.5 py-2.5 shadow-2xl text-xs max-w-[250px]"
+      >
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-semibold text-white flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
+            Live Chart by DaffaFx
+          </span>
+          <button id="closeBadgePopoverBtn" class="text-neutral-400 hover:text-white text-xs">✕</button>
+        </div>
+        <p class="text-neutral-300 font-mono text-[11px]">
+          Pair: <span id="popoverSymbol" class="text-white font-semibold">OANDA:XAUUSD</span>
+        </p>
+        <p class="text-neutral-300 font-mono text-[11px]">
+          TF: <span id="popoverInterval" class="text-emerald-400 font-semibold">1H</span>
+        </p>
+        <p class="text-neutral-300 font-mono text-[11px]">
+          Close Candle: <span id="popoverCandleCountdown" class="text-emerald-400 font-semibold tabular-nums">--:--</span>
+        </p>
+        <button
+          id="reloadChartFromBadgeBtn"
+          class="mt-2 w-full py-1 px-2 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] border border-[#303030] text-[11px] text-neutral-100 font-medium transition"
+        >
+          Refresh Chart View
+        </button>
+      </div>
+
+      <button
+        id="liveChartWatermarkPill"
+        type="button"
+        title="Live Chart by DaffaFx • Klik untuk info pair, close candle & refresh"
+        class="min-w-[196px] h-[34px] px-2.5 rounded-full bg-[#0c0c0c] hover:bg-[#141414] border border-[#262626] shadow-[0_6px_18px_rgba(0,0,0,0.9)] flex items-center justify-between gap-2 transition-all duration-200"
+      >
+        <span class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot shrink-0" aria-hidden="true"></span>
+          <span class="text-[11px] font-semibold tracking-tight text-white truncate">
+            Live Chart by <span class="text-neutral-200 font-bold">DaffaFx</span>
+          </span>
+        </span>
+        <span id="pillCandleCountdown" class="text-[10px] font-mono text-emerald-400 font-semibold tabular-nums shrink-0">
+          --:--
+        </span>
+      </button>
     </div>
 
-    <!-- Tombol Bulat AI di Pojok Kanan Bawah -->
+    <!-- BOTTOM-RIGHT FLOATING AI MARKET ANALYST CHAT DRAWER -->
+    <section
+      id="aiChatDrawer"
+      aria-label="Asisten Analisa Pasar AI DaffaFx"
+      class="hidden fixed bottom-24 right-4 sm:right-6 z-30 w-[calc(100vw-2rem)] sm:w-[400px] max-h-[74vh] h-[540px] bg-[#0e0e0e] border border-[#2a2a2a] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden chat-drawer-enter"
+    >
+      <div class="px-4 py-3 bg-[#121212] border-b border-[#242424] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="relative w-8 h-8 rounded-full bg-[#1a1a1a] border border-[#333333] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
+            </svg>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot absolute -top-0.5 -right-0.5"></span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-sm font-semibold text-white truncate">AI Market Analyst</h2>
+              <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-[#1b1b1b] text-emerald-400 border border-[#2c2c2c]">
+                Gemini Ready
+              </span>
+            </div>
+            <p class="text-[11px] font-mono text-neutral-400 truncate">
+              Konteks: <span id="aiContextLabel" class="text-emerald-400">OANDA:XAUUSD • 1H</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button
+            id="clearChatBtn"
+            type="button"
+            title="Bersihkan Percakapan"
+            class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition text-xs"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+          <button
+            id="closeChatBtn"
+            type="button"
+            title="Tutup Panel AI"
+            class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-[#1e1e1e] transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-3 py-2 bg-[#101010] border-b border-[#222222] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" data-prompt="Analisa struktur pasar, likuiditas, DXY/sentimen, dan bias tren utama untuk pair dan timeframe aktif saat ini." class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
+          Struktur &amp; Likuiditas
+        </button>
+        <button type="button" data-prompt="Berikan skenario entry, invalidation/stop loss konseptual, dan manajemen risiko untuk pair dan timeframe aktif ini." class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
+          Risk &amp; Skenario
+        </button>
+        <button type="button" data-prompt="Bagaimana karakter volatilitas sesi pasar dan faktor makro utama yang perlu diperhatikan untuk pair ini?" class="quick-prompt-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-[#181818] hover:bg-[#222222] text-neutral-200 border border-[#2b2b2b] transition">
+          Volatilitas &amp; Sesi
+        </button>
+      </div>
+
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs sm:text-[13px] leading-relaxed">
+        <div class="bg-[#141414] border border-[#252525] rounded-xl p-3 text-neutral-300">
+          <div class="font-semibold text-white mb-1 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
+            Asisten Analisa Pasar DaffaFx Aktif
+          </div>
+          <p class="text-neutral-300 text-xs">
+            Tanyakan mengenai <span class="text-white font-medium">struktur pasar, likuiditas, bias tren, manajemen risiko</span>, atau <span class="text-emerald-400 font-medium">volatilitas sesi</span> untuk chart yang sedang dibuka.
+          </p>
+          <p class="text-[11px] text-neutral-400 mt-1.5">
+            *Catatan: Analisa bersifat edukatif &amp; bukan saran finansial pasti.
+          </p>
+        </div>
+      </div>
+
+      <form id="chatForm" class="p-3 bg-[#121212] border-t border-[#242424] flex items-end gap-2 shrink-0">
+        <textarea
+          id="chatInput"
+          rows="1"
+          placeholder="Tanya analisa market untuk pair aktif..."
+          class="flex-1 resize-none rounded-xl bg-[#0b0b0b] border border-[#2a2a2a] focus:border-[#4b4b4b] px-3 py-2 text-xs sm:text-sm text-white placeholder-neutral-500 focus:outline-none max-h-28"
+        ></textarea>
+        <button
+          id="sendChatBtn"
+          type="submit"
+          class="px-3.5 py-2 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] border border-[#3a3a3a] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-1 shrink-0 transition disabled:opacity-50"
+        >
+          <span>Kirim</span>
+          <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- BOTTOM-RIGHT CIRCULAR FLOATING AI BUTTON -->
     <button
       id="aiFabBtn"
       type="button"
-      title="Buka Asisten Analisa Pasar AI"
-      aria-label="Buka Asisten Analisa Pasar AI"
-      class="fixed right-5 bottom-5 z-40 w-14 h-14 rounded-full bg-panel hover:bg-surface text-white border border-zinc-700 shadow-2xl flex items-center justify-center transition transform hover:scale-105 active:scale-95 cursor-pointer"
+      aria-label="Buka Asisten Analisa AI"
+      title="AI Market Analyst DaffaFx • Klik untuk analisa pasar"
+      class="fixed bottom-5 right-5 z-30 w-[60px] h-[60px] rounded-full bg-[#121212] hover:bg-[#1c1c1c] text-white flex items-center justify-center border border-[#343434] hover:border-emerald-400/70 ai-fab-dark transition-transform duration-200 hover:scale-105 active:scale-95"
     >
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot absolute top-1 right-1"></span>
-      <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 2.5C12 8.2 15.8 12 21.5 12C15.8 12 12 15.8 12 21.5C12 15.8 8.2 12 2.5 12C8.2 12 12 8.2 12 2.5Z" fill="#F4F4F5"/>
-        <circle cx="18.5" cy="5.5" r="1.5" fill="#A1A1AA"/>
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 green-blink-dot absolute top-1.5 right-1.5" aria-hidden="true"></span>
+      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.5l2.2 5.8L20 10.5l-5.8 2.2L12 18.5l-2.2-5.8L4 10.5l5.8-2.2L12 2.5z" />
+        <circle cx="18.5" cy="18.5" r="2" fill="currentColor" stroke="none" />
       </svg>
     </button>
   </main>
 
-  <!-- Panel Analisa Pasar AI -->
-  <aside
-    id="aiDrawer"
-    class="fixed right-5 bottom-24 z-50 w-[calc(100vw-2.5rem)] max-w-md h-[72vh] max-h-[600px] bg-charcoal border border-borderdark rounded-2xl shadow-2xl flex flex-col overflow-hidden hidden"
-    aria-label="Asisten Analisa Pasar AI"
+  <!-- SETTINGS MODAL -->
+  <div
+    id="settingsModal"
+    class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settingsModalTitle"
   >
-    <!-- Drawer Header -->
-    <div class="px-4 py-3 bg-panel border-b border-borderdark flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-full bg-obsidian border border-zinc-700 flex items-center justify-center shrink-0">
-          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2.5C12 8.2 15.8 12 21.5 12C15.8 12 12 15.8 12 21.5C12 15.8 8.2 12 2.5 12C8.2 12 12 8.2 12 2.5Z" fill="#F4F4F5"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h2 class="text-sm font-semibold text-white truncate">AI Market Analyst</h2>
-            <span id="aiStatusBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-obsidian border border-borderdark text-emerald-400">
-              Siap
-            </span>
-          </div>
-          <p id="aiContextLabel" class="text-[11px] text-zinc-400 truncate">Fokus: OANDA:XAUUSD • M15</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1">
-        <button
-          id="toggleKeyBoxBtn"
-          type="button"
-          title="Pengaturan API Key"
-          class="px-2 py-1 text-[11px] rounded-lg bg-obsidian border border-borderdark text-zinc-300 hover:text-white cursor-pointer"
-        >
-          Key
-        </button>
-        <button
-          id="closeAiBtn"
-          type="button"
-          aria-label="Tutup Panel AI"
-          class="w-7 h-7 rounded-lg bg-obsidian border border-borderdark text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
-        >
+    <div class="w-full max-w-lg bg-[#0e0e0e] border border-[#2a2a2a] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-[#121212] border-b border-[#242424] flex items-center justify-between">
+        <h3 id="settingsModalTitle" class="text-sm sm:text-base font-semibold text-white">
+          Pengaturan API Gemini &amp; Logo DaffaFx
+        </h3>
+        <button id="closeSettingsBtn" type="button" class="text-neutral-400 hover:text-white p-1 rounded-lg hover:bg-[#1e1e1e]">
           ✕
         </button>
       </div>
-    </div>
 
-    <!-- Collapsible API Key Config -->
-    <div id="apiKeyBox" class="hidden px-4 py-2.5 bg-obsidian border-b border-borderdark space-y-1.5">
-      <div class="flex items-center justify-between">
-        <label for="geminiKeyInput" class="text-[11px] font-medium text-zinc-300">Gemini API Key</label>
-        <span class="text-[10px] text-zinc-500">Tersimpan lokal di browser</span>
+      <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="apiKeyInput" class="font-medium text-neutral-200">Gemini API Key</label>
+            <span id="apiKeyStatusBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#161616] text-emerald-400 border border-[#292929]">
+              Terpasang
+            </span>
+          </div>
+          <div class="flex gap-2">
+            <input
+              id="apiKeyInput"
+              type="password"
+              placeholder="Masukkan Gemini API Key..."
+              class="flex-1 rounded-xl bg-[#090909] border border-[#2a2a2a] focus:border-[#4d4d4d] px-3 py-2 font-mono text-xs text-white focus:outline-none"
+            />
+            <button
+              id="toggleApiVisibilityBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-[#181818] hover:bg-[#222222] text-xs text-neutral-300 border border-[#2b2b2b]"
+            >
+              Lihat
+            </button>
+          </div>
+          <p class="text-[11px] text-neutral-400">
+            Key bawaan sudah dikonfigurasi otomatis. Perubahan disimpan di <code class="text-neutral-200">localStorage</code> browser Anda.
+          </p>
+          <div class="flex items-center gap-2 pt-1">
+            <button
+              id="saveApiKeyBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-[#242424] hover:bg-[#2f2f2f] text-white font-semibold text-xs border border-[#3a3a3a] transition"
+            >
+              Simpan Key
+            </button>
+            <button
+              id="testApiKeyBtn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-[#161616] hover:bg-[#202020] text-neutral-200 font-medium text-xs border border-[#2a2a2a] transition"
+            >
+              Test Koneksi AI
+            </button>
+            <button
+              id="resetDefaultApiBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-[#0c0c0c] hover:bg-[#171717] text-neutral-400 hover:text-neutral-200 text-xs border border-[#222222] transition"
+            >
+              Reset Default
+            </button>
+          </div>
+          <div id="apiTestResult" class="hidden rounded-xl p-2.5 text-xs font-mono border"></div>
+        </div>
+
+        <hr class="border-[#222222]" />
+
+        <div class="space-y-2.5">
+          <label class="block font-medium text-neutral-200">Logo Kustom DaffaFx (Opsional)</label>
+          <p class="text-[11px] text-neutral-400">
+            Secara bawaan menggunakan monogram <strong class="text-neutral-200">DF</strong> DaffaFx untuk tema gelap murni. Anda juga bisa mengunggah file gambar logo sendiri.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#181818] hover:bg-[#222222] text-xs font-medium text-neutral-100 border border-[#2b2b2b] transition">
+              Pilih File Logo
+              <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button
+              id="resetLogoBtn"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-[#0c0c0c] hover:bg-[#171717] text-xs text-neutral-300 border border-[#222222] transition"
+            >
+              Pakai Monogram DF Bawaan
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-[#222222]" />
+
+        <div class="rounded-xl bg-[#121212] border border-[#242424] p-3.5 space-y-1.5">
+          <div class="font-semibold text-white text-xs flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
+            Siap Upload ke GitHub Pages
+          </div>
+          <p class="text-[11px] text-neutral-400 leading-relaxed">
+            Simpan kode ini sebagai <code class="text-neutral-200">index.html</code> di repositori GitHub Anda, lalu aktifkan <strong>Settings → Pages → Deploy from a branch</strong>.
+          </p>
+        </div>
       </div>
-      <div class="flex gap-1.5">
-        <input
-          id="geminiKeyInput"
-          type="password"
-          class="flex-1 h-8 px-2.5 text-xs bg-panel border border-borderdark rounded-lg text-zinc-100 focus:outline-none focus:border-zinc-500"
-          placeholder="Masukkan Gemini API Key..."
-        />
-        <button
-          id="saveKeyBtn"
-          type="button"
-          class="px-3 h-8 text-xs font-medium rounded-lg bg-zinc-100 text-zinc-950 hover:bg-white cursor-pointer"
-        >
-          Simpan
-        </button>
-      </div>
     </div>
+  </div>
 
-    <!-- Quick Prompts -->
-    <div class="px-3 py-2 bg-charcoal border-b border-borderdark flex items-center gap-1.5 overflow-x-auto shrink-0">
-      <button type="button" data-prompt="Berikan skenario bias bullish dan bearish untuk pair aktif beserta area POI/likuiditas kunci dan manajemen risiko." class="quick-prompt px-2.5 py-1 text-[11px] rounded-full bg-panel hover:bg-surface border border-borderdark text-zinc-300 whitespace-nowrap cursor-pointer">
-        Bias &amp; POI
-      </button>
-      <button type="button" data-prompt="Evaluasi momentum harga, potensi liquidity sweep, dan konfirmasi entry yang paling masuk akal di timeframe aktif." class="quick-prompt px-2.5 py-1 text-[11px] rounded-full bg-panel hover:bg-surface border border-borderdark text-zinc-300 whitespace-nowrap cursor-pointer">
-        Sweep &amp; Entry
-      </button>
-      <button type="button" data-prompt="Ringkas faktor makro fundamental dan katalis volatilitas utama yang perlu diperhatikan trader hari ini." class="quick-prompt px-2.5 py-1 text-[11px] rounded-full bg-panel hover:bg-surface border border-borderdark text-zinc-300 whitespace-nowrap cursor-pointer">
-        Makro &amp; Volatilitas
-      </button>
-    </div>
-
-    <!-- Chat Messages -->
-    <div id="chatLog" class="flex-1 p-3.5 overflow-y-auto space-y-3 bg-obsidian/70">
-      <div class="bg-panel border border-borderdark rounded-xl p-3 text-xs leading-relaxed text-zinc-200">
-        <p class="font-semibold text-white mb-1">Siap membantu analisa pasar.</p>
-        <p class="text-zinc-300">
-          Pilih pair dan timeframe di atas, lalu kirim pertanyaan seputar struktur harga, POI, likuiditas, atau sentimen makro.
-        </p>
-      </div>
-    </div>
-
-    <!-- Chat Input -->
-    <form id="chatForm" class="p-3 bg-panel border-t border-borderdark flex items-end gap-2 shrink-0">
-      <textarea
-        id="chatInput"
-        rows="2"
-        placeholder="Tanya analisa market untuk pair aktif..."
-        class="flex-1 resize-none px-3 py-2 text-xs bg-obsidian border border-borderdark rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-      ></textarea>
-      <button
-        id="sendChatBtn"
-        type="submit"
-        class="h-10 px-3.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition cursor-pointer shrink-0"
-      >
-        Kirim
-      </button>
-    </form>
-  </aside>
+  <!-- TradingView Official Widget Script -->
+  <script src="https://s3.tradingview.com/tv.js"></script>
 
   <script>
-    const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6JZKSBignZBwDDlj0iSDIRKRAAgCMWprmNtxnWGgly3qw";
-    const STORAGE_KEY = "daffafx_gemini_api_key_v3";
-    const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+    const DEFAULT_GEMINI_API_KEY = "AQ.Ab8RN6JZKSBignZBwDDlj0iSDIRKRAAgCMWprmNtxnWGgly3qw";
+    const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
-    const state = {
-      symbol: "OANDA:XAUUSD",
-      interval: "15",
-      apiKey: ""
+    const STORAGE_KEYS = {
+      API_KEY: "daffafx_gemini_api_key_v1",
+      SYMBOL: "daffafx_active_symbol_v1",
+      INTERVAL: "daffafx_active_interval_v1",
+      CUSTOM_LOGO: "daffafx_custom_logo_v1",
     };
 
-    const symbolInput = document.getElementById("symbolInput");
-    const intervalSelect = document.getElementById("intervalSelect");
-    const applyChartBtn = document.getElementById("applyChartBtn");
-    const tvChartContainer = document.getElementById("tvChartContainer");
-    const aiFabBtn = document.getElementById("aiFabBtn");
-    const aiDrawer = document.getElementById("aiDrawer");
-    const closeAiBtn = document.getElementById("closeAiBtn");
-    const toggleKeyBoxBtn = document.getElementById("toggleKeyBoxBtn");
-    const apiKeyBox = document.getElementById("apiKeyBox");
-    const geminiKeyInput = document.getElementById("geminiKeyInput");
-    const saveKeyBtn = document.getElementById("saveKeyBtn");
-    const aiContextLabel = document.getElementById("aiContextLabel");
-    const aiStatusBadge = document.getElementById("aiStatusBadge");
-    const chatLog = document.getElementById("chatLog");
-    const chatForm = document.getElementById("chatForm");
-    const chatInput = document.getElementById("chatInput");
-    const sendChatBtn = document.getElementById("sendChatBtn");
+    let state = {
+      apiKey: (localStorage.getItem(STORAGE_KEYS.API_KEY) || DEFAULT_GEMINI_API_KEY).trim(),
+      symbol: (localStorage.getItem(STORAGE_KEYS.SYMBOL) || "OANDA:XAUUSD").trim().toUpperCase(),
+      interval: localStorage.getItem(STORAGE_KEYS.INTERVAL) || "60",
+      customLogo: localStorage.getItem(STORAGE_KEYS.CUSTOM_LOGO) || "",
+      chatHistory: [],
+      isSending: false,
+    };
 
-    function initApiKey() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      state.apiKey = (saved && saved.trim()) ? saved.trim() : DEFAULT_GEMINI_KEY;
-      geminiKeyInput.value = state.apiKey;
-    }
+    const el = {
+      symbolInput: document.getElementById("symbolInput"),
+      customSymbolForm: document.getElementById("customSymbolForm"),
+      symbolBtns: document.querySelectorAll(".symbol-btn"),
+      tfBtns: document.querySelectorAll(".tf-btn"),
+      tvContainer: document.getElementById("tv_chart_container"),
 
-    function updateContextLabel() {
-      const tfLabel = intervalSelect.options[intervalSelect.selectedIndex]?.text || state.interval;
-      aiContextLabel.textContent = `Fokus: ${state.symbol} • ${tfLabel}`;
-    }
+      headerCandleCountdown: document.getElementById("headerCandleCountdown"),
+      pillCandleCountdown: document.getElementById("pillCandleCountdown"),
+      popoverCandleCountdown: document.getElementById("popoverCandleCountdown"),
 
-    function highlightQuickPair(symbol) {
-      document.querySelectorAll(".pair-btn").forEach((btn) => {
-        const active = btn.dataset.symbol.toUpperCase() === symbol.toUpperCase();
-        btn.className = active
-          ? "pair-btn px-2.5 py-1 text-xs font-medium rounded-md bg-zinc-100 text-zinc-950 transition cursor-pointer"
-          : "pair-btn px-2.5 py-1 text-xs font-medium rounded-md text-zinc-300 hover:text-white transition cursor-pointer";
-      });
-    }
+      liveChartWatermarkPill: document.getElementById("liveChartWatermarkPill"),
+      badgeInfoPopover: document.getElementById("badgeInfoPopover"),
+      closeBadgePopoverBtn: document.getElementById("closeBadgePopoverBtn"),
+      reloadChartFromBadgeBtn: document.getElementById("reloadChartFromBadgeBtn"),
+      popoverSymbol: document.getElementById("popoverSymbol"),
+      popoverInterval: document.getElementById("popoverInterval"),
 
-    function renderChart(symbol, interval) {
-      const cleanSymbol = (symbol || "OANDA:XAUUSD").trim().toUpperCase();
-      state.symbol = cleanSymbol;
-      state.interval = interval || "15";
-      symbolInput.value = cleanSymbol;
-      intervalSelect.value = state.interval;
-      highlightQuickPair(cleanSymbol);
-      updateContextLabel();
+      headerDefaultLogo: document.getElementById("headerDefaultLogo"),
+      headerCustomLogo: document.getElementById("headerCustomLogo"),
 
-      const tvConfig = {
-        autosize: true,
-        symbol: cleanSymbol,
-        interval: state.interval,
-        timezone: "Asia/Jakarta",
-        theme: "dark",
-        style: "1",
-        locale: "id",
-        backgroundColor: "#080808",
-        gridColor: "rgba(38, 38, 38, 0.5)",
-        allow_symbol_change: true,
-        save_image: false,
-        calendar: false,
-        hide_side_toolbar: false,
-        support_host: "https://www.tradingview.com"
+      aiFabBtn: document.getElementById("aiFabBtn"),
+      aiChatDrawer: document.getElementById("aiChatDrawer"),
+      closeChatBtn: document.getElementById("closeChatBtn"),
+      clearChatBtn: document.getElementById("clearChatBtn"),
+      aiContextLabel: document.getElementById("aiContextLabel"),
+      chatMessages: document.getElementById("chatMessages"),
+      chatForm: document.getElementById("chatForm"),
+      chatInput: document.getElementById("chatInput"),
+      sendChatBtn: document.getElementById("sendChatBtn"),
+      quickPromptBtns: document.querySelectorAll(".quick-prompt-btn"),
+
+      openSettingsBtn: document.getElementById("openSettingsBtn"),
+      settingsModal: document.getElementById("settingsModal"),
+      closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      toggleApiVisibilityBtn: document.getElementById("toggleApiVisibilityBtn"),
+      apiKeyStatusBadge: document.getElementById("apiKeyStatusBadge"),
+      saveApiKeyBtn: document.getElementById("saveApiKeyBtn"),
+      testApiKeyBtn: document.getElementById("testApiKeyBtn"),
+      resetDefaultApiBtn: document.getElementById("resetDefaultApiBtn"),
+      apiTestResult: document.getElementById("apiTestResult"),
+      logoFileInput: document.getElementById("logoFileInput"),
+      resetLogoBtn: document.getElementById("resetLogoBtn"),
+    };
+
+    function formatIntervalLabel(interval) {
+      const map = {
+        "15": "15m",
+        "60": "1H",
+        "240": "4H",
+        "1D": "1D",
       };
-
-      const encoded = encodeURIComponent(JSON.stringify(tvConfig));
-      tvChartContainer.innerHTML = "";
-
-      const iframe = document.createElement("iframe");
-      iframe.className = "w-full h-full border-0 bg-obsidian block";
-      iframe.setAttribute("allowtransparency", "true");
-      iframe.setAttribute("scrolling", "no");
-      iframe.src = `https://s.tradingview.com/widgetembed/?frameElementId=tv_daffafx_frame&symbol=${encodeURIComponent(cleanSymbol)}&interval=${encodeURIComponent(state.interval)}&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=080808&theme=dark&style=1&timezone=Asia%2FJakarta&studies=%5B%5D&withdateranges=1&hideideas=1&locale=id&utm_source=localhost&utm_medium=widget_new&utm_campaign=chart&utm_term=${encodeURIComponent(cleanSymbol)}#${encoded}`;
-
-      tvChartContainer.appendChild(iframe);
+      return map[interval] || interval;
     }
 
-    function appendMessage(role, text, badgeText = "") {
+    // =========================================================================
+    // HITUNG SISA MENIT : DETIK CLOSE CANDLE SESUAI TIMEFRAME
+    // =========================================================================
+    function getIntervalDurationMs(interval) {
+      const normalized = String(interval).trim().toUpperCase();
+      if (normalized === "1D" || normalized === "D") return 24 * 60 * 60 * 1000;
+      const mins = parseInt(normalized, 10);
+      if (!Number.isNaN(mins) && mins > 0) return mins * 60 * 1000;
+      return 60 * 60 * 1000;
+    }
+
+    function formatMinSecCountdown(remainingMs) {
+      const totalSeconds = Math.max(0, Math.floor(remainingMs / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function updateCandleCloseCountdown() {
+      const durationMs = getIntervalDurationMs(state.interval);
+      const nowMs = Date.now();
+      const elapsedInCandle = nowMs % durationMs;
+      const remainingMs = durationMs - elapsedInCandle;
+      const formatted = formatMinSecCountdown(remainingMs);
+
+      if (el.headerCandleCountdown) el.headerCandleCountdown.textContent = formatted;
+      if (el.pillCandleCountdown) el.pillCandleCountdown.textContent = formatted;
+      if (el.popoverCandleCountdown) el.popoverCandleCountdown.textContent = formatted;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatAiText(rawText) {
+      let safe = escapeHtml(rawText || "");
+      safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-[#1d1d1d] text-emerald-400 font-mono text-[11px]">$1</code>');
+      safe = safe.replace(/\n/g, "<br>");
+      return safe;
+    }
+
+    function syncActiveControlsUI() {
+      el.symbolInput.value = state.symbol;
+      el.popoverSymbol.textContent = state.symbol;
+      el.popoverInterval.textContent = formatIntervalLabel(state.interval);
+      el.aiContextLabel.textContent = `${state.symbol} • ${formatIntervalLabel(state.interval)}`;
+
+      el.symbolBtns.forEach((btn) => {
+        const isMatch = btn.dataset.symbol === state.symbol;
+        btn.className = isMatch
+          ? "symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-white border border-[#3a3a3a]"
+          : "symbol-btn px-2.5 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white border border-transparent";
+      });
+
+      el.tfBtns.forEach((btn) => {
+        const isMatch = btn.dataset.interval === state.interval;
+        btn.className = isMatch
+          ? "tf-btn px-2 py-1 text-xs font-mono rounded-md transition bg-[#222222] text-emerald-400 border border-[#363636]"
+          : "tf-btn px-2 py-1 text-xs font-mono rounded-md transition text-neutral-400 hover:text-white";
+      });
+
+      updateCandleCloseCountdown();
+    }
+
+    function applyLogoUI() {
+      if (state.customLogo) {
+        el.headerCustomLogo.src = state.customLogo;
+        el.headerCustomLogo.classList.remove("hidden");
+        el.headerDefaultLogo.classList.add("hidden");
+      } else {
+        el.headerCustomLogo.classList.add("hidden");
+        el.headerDefaultLogo.classList.remove("hidden");
+      }
+    }
+
+    function handleCustomLogoError() {
+      state.customLogo = "";
+      localStorage.removeItem(STORAGE_KEYS.CUSTOM_LOGO);
+      applyLogoUI();
+    }
+
+    // =========================================================================
+    // TRADINGVIEW ADVANCED CHART INITIALIZATION
+    // =========================================================================
+    let chartRenderTimeout = null;
+
+    function renderTradingViewChart() {
+      clearTimeout(chartRenderTimeout);
+      chartRenderTimeout = setTimeout(() => {
+        try {
+          el.tvContainer.innerHTML = "";
+          if (typeof TradingView === "undefined" || !TradingView.widget) {
+            el.tvContainer.innerHTML = `
+              <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-neutral-400">
+                <p class="text-sm font-medium text-neutral-200 mb-1">Memuat widget TradingView...</p>
+                <p class="text-xs max-w-md">Jika widget belum muncul, periksa koneksi internet Anda lalu klik Refresh Chart.</p>
+                <button onclick="renderTradingViewChart()" class="mt-3 px-3.5 py-1.5 rounded-lg bg-[#222222] border border-[#3a3a3a] text-white text-xs font-semibold">
+                  Muat Ulang Chart
+                </button>
+              </div>
+            `;
+            return;
+          }
+
+          new TradingView.widget({
+            autosize: true,
+            symbol: state.symbol,
+            interval: state.interval,
+            timezone: "Asia/Jakarta",
+            theme: "dark",
+            style: "1",
+            locale: "id",
+            backgroundColor: "#0a0a0a",
+            gridColor: "rgba(255, 255, 255, 0.05)",
+            toolbar_bg: "#0c0c0c",
+            enable_publishing: false,
+            allow_symbol_change: true,
+            hide_side_toolbar: false,
+            save_image: true,
+            container_id: "tv_chart_container",
+            studies: ["MASimple@tv-basicstudies"],
+          });
+        } catch (err) {
+          console.error("TradingView render error:", err);
+        }
+      }, 60);
+    }
+
+    function setSymbolAndInterval(newSymbol, newInterval) {
+      if (newSymbol) {
+        state.symbol = newSymbol.trim().toUpperCase();
+        localStorage.setItem(STORAGE_KEYS.SYMBOL, state.symbol);
+      }
+      if (newInterval) {
+        state.interval = String(newInterval).trim();
+        localStorage.setItem(STORAGE_KEYS.INTERVAL, state.interval);
+      }
+      syncActiveControlsUI();
+      renderTradingViewChart();
+    }
+
+    // =========================================================================
+    // GEMINI AI MARKET ANALYST ENGINE
+    // =========================================================================
+    function buildSystemInstruction() {
+      return [
+        "Anda adalah Asisten Analisa Pasar profesional untuk platform DaffaFx Trading & Analytics.",
+        "Berikan analisa teknikal, struktur pasar, likuiditas, bias tren, level support/resistance konseptual, manajemen risiko, serta konteks volatilitas sesi dan makro dalam Bahasa Indonesia yang jelas, ringkas, dan terstruktur.",
+        `Konteks chart pengguna saat ini: Simbol = ${state.symbol}, Timeframe = ${formatIntervalLabel(state.interval)} (${state.interval}).`,
+        "Selalu sertakan poin ketidakpastian pasar dan ingatkan secara singkat bahwa analisa ini bersifat edukatif, bukan saran investasi finansial yang menjamin profit.",
+        "Jika pengguna tidak menyebutkan angka harga live spesifik, jelaskan level/zona secara konseptual dan metodologis (misalnya swing high/low, area likuiditas, order block/supply-demand, dan manajemen risiko berbasis persentase/R:R)."
+      ].join(" ");
+    }
+
+    function appendMessageBubble(role, text, isError = false) {
       const wrapper = document.createElement("div");
-      const isUser = role === "user";
 
-      wrapper.className = isUser
-        ? "ml-auto max-w-[88%] bg-zinc-100 text-zinc-950 rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs leading-relaxed shadow"
-        : "mr-auto max-w-[94%] bg-panel border border-borderdark text-zinc-100 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs leading-relaxed";
-
-      if (!isUser && badgeText) {
-        const tag = document.createElement("div");
-        tag.className = "text-[10px] font-medium text-emerald-400 mb-1";
-        tag.textContent = badgeText;
-        wrapper.appendChild(tag);
+      if (role === "user") {
+        wrapper.className = "flex justify-end";
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] rounded-2xl rounded-br-sm bg-[#222222] border border-[#363636] text-white px-3.5 py-2.5 shadow-md">
+            <div class="text-[10px] font-mono text-neutral-400 mb-0.5">Anda • ${escapeHtml(state.symbol)} (${escapeHtml(formatIntervalLabel(state.interval))})</div>
+            <div class="text-xs sm:text-[13px] whitespace-pre-line">${escapeHtml(text)}</div>
+          </div>
+        `;
+      } else {
+        wrapper.className = "flex justify-start";
+        wrapper.innerHTML = `
+          <div class="max-w-[90%] rounded-2xl rounded-bl-sm ${
+            isError
+              ? "bg-rose-950/70 border border-rose-500/40 text-rose-200"
+              : "bg-[#141414] border border-[#262626] text-neutral-200"
+          } px-3.5 py-2.5 shadow">
+            <div class="text-[10px] font-mono ${isError ? "text-rose-300" : "text-emerald-400"} mb-1 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>DaffaFx AI</span>
+            </div>
+            <div class="text-xs sm:text-[13px] ai-message-body">${formatAiText(text)}</div>
+          </div>
+        `;
       }
 
-      const content = document.createElement("div");
-      content.className = "whitespace-pre-wrap break-words";
-      content.textContent = text;
-      wrapper.appendChild(content);
-
-      chatLog.appendChild(wrapper);
-      chatLog.scrollTop = chatLog.scrollHeight;
+      el.chatMessages.appendChild(wrapper);
+      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
       return wrapper;
     }
 
-    function buildLocalMarketFallback(userPrompt, symbol, timeframe) {
-      return [
-        "Analisa Struktur & Skenario — " + symbol + " (" + timeframe + ")",
-        "",
-        "1. Pemetaan Likuiditas & POI:",
-        "• Pantau area high/low sesi terdekat pada " + symbol + " sebagai kandidat liquidity sweep sebelum impulse utama.",
-        "• Tandai zona fresh Order Block / Fair Value Gap searah struktur mayor di timeframe yang lebih tinggi.",
-        "",
-        "2. Skenario Eksekusi:",
-        "• Bullish: Harga menyapu sell-side liquidity di bawah support/POI demand lalu muncul konfirmasi BOS/reaksi valid.",
-        "• Bearish: Harga menyapu buy-side liquidity di atas resistance/POI supply lalu gagal bertahan di atas level tersebut.",
-        "",
-        "3. Manajemen Risiko:",
-        "• Tetapkan invalidasi/stop loss yang jelas di luar struktur dan batasi risiko per posisi agar konsisten.",
-        "",
-        'Pertanyaan: "' + userPrompt + '"',
-        "(Catatan: Respons cadangan aktif karena koneksi langsung ke Gemini API diblokir/ditolak. Periksa API Key lewat tombol Key jika diperlukan.)"
-      ].join("\n");
+    function appendTypingIndicator() {
+      const loader = document.createElement("div");
+      loader.id = "aiTypingIndicator";
+      loader.className = "flex justify-start";
+      loader.innerHTML = `
+        <div class="rounded-2xl rounded-bl-sm bg-[#141414] border border-[#262626] px-3.5 py-2.5 text-xs text-neutral-400 flex items-center gap-2">
+          <span class="inline-flex gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-neutral-300 animate-bounce" style="animation-delay:0.15s"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style="animation-delay:0.3s"></span>
+          </span>
+          <span>Menganalisa ${escapeHtml(state.symbol)} (${escapeHtml(formatIntervalLabel(state.interval))})...</span>
+        </div>
+      `;
+      el.chatMessages.appendChild(loader);
+      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
     }
 
-    async function callGeminiWithRetry(promptText) {
-      const tfLabel = intervalSelect.options[intervalSelect.selectedIndex]?.text || state.interval;
-      const fullPrompt = [
-        "Kamu adalah asisten analisa teknikal dan makro pasar keuangan yang ringkas, objektif, dan terstruktur dalam bahasa Indonesia.",
-        "Pair aktif: " + state.symbol + ", Timeframe: " + tfLabel + ".",
-        "Sertakan poin skenario bias, area likuiditas/POI kunci, konfirmasi entry, dan manajemen risiko. Tambahkan catatan singkat bahwa ini bukan saran finansial pasti.",
-        "",
-        "Pertanyaan user: " + promptText
-      ].join("\n");
+    function removeTypingIndicator() {
+      const loader = document.getElementById("aiTypingIndicator");
+      if (loader) loader.remove();
+    }
 
-      const bodyPayload = {
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: fullPrompt }]
-          }
-        ],
-        generationConfig: {
-          temperature: 0.5,
-          maxOutputTokens: 900
-        }
-      };
-
-      const key = (state.apiKey || "").trim();
-      let lastError = null;
-
-      for (const model of GEMINI_MODELS) {
-        const requests = [];
-        if (key) {
-          requests.push({
-            url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
-            headers: { "Content-Type": "application/json" }
-          });
-          requests.push({
-            url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": key
-            }
-          });
-        }
-
-        for (const req of requests) {
-          try {
-            const res = await fetch(req.url, {
-              method: "POST",
-              headers: req.headers,
-              body: JSON.stringify(bodyPayload)
-            });
-
-            const data = await res.json().catch(() => null);
-            if (!res.ok) {
-              lastError = new Error(data?.error?.message || `HTTP ${res.status}`);
-              if (res.status === 404) break;
-              continue;
-            }
-
-            const parts = data?.candidates?.[0]?.content?.parts || [];
-            const outputText = parts.map((p) => p.text || "").join("").trim();
-            if (outputText) {
-              return { text: outputText, source: `Gemini • ${model}` };
-            }
-          } catch (err) {
-            lastError = err;
-          }
-        }
+    async function callGeminiAPI(promptText, historySlice = []) {
+      const apiKey = (state.apiKey || "").trim();
+      if (!apiKey) {
+        throw new Error("API Key Gemini kosong. Silakan isi di menu 'API & Logo'.");
       }
 
-      throw lastError || new Error("Gagal terhubung ke Gemini API.");
+      const contents = [];
+      for (const item of historySlice) {
+        contents.push({
+          role: item.role === "assistant" ? "model" : "user",
+          parts: [{ text: item.text }],
+        });
+      }
+      contents.push({
+        role: "user",
+        parts: [
+          {
+            text: `[Konteks Chart Aktif: Pair ${state.symbol}, Timeframe ${formatIntervalLabel(state.interval)}]\n\n${promptText}`,
+          },
+        ],
+      });
+
+      const url = `${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: buildSystemInstruction() }],
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.55,
+            maxOutputTokens: 1200,
+          },
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const apiMessage = data?.error?.message || `HTTP ${response.status} (${response.statusText})`;
+        throw new Error(`Gemini API Error: ${apiMessage}`);
+      }
+
+      const candidateText =
+        data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || "")
+          .join("")
+          .trim() || "";
+
+      if (!candidateText) {
+        throw new Error("Respons AI kosong atau terblokir filter keamanan.");
+      }
+
+      return candidateText;
     }
 
-    async function handleSendPrompt(rawText) {
-      const prompt = (rawText || "").trim();
-      if (!prompt) return;
+    async function handleSendChatMessage(userPrompt) {
+      const trimmed = (userPrompt || "").trim();
+      if (!trimmed || state.isSending) return;
 
-      appendMessage("user", prompt);
-      chatInput.value = "";
-      sendChatBtn.disabled = true;
-      aiStatusBadge.textContent = "Menganalisa...";
-      aiStatusBadge.className = "text-[10px] px-1.5 py-0.5 rounded bg-obsidian border border-borderdark text-amber-300";
+      state.isSending = true;
+      el.sendChatBtn.disabled = true;
+      el.chatInput.value = "";
+      el.chatInput.style.height = "auto";
 
-      const loadingNode = appendMessage("assistant", "Sedang menyusun analisa pasar...", "Gemini AI");
-      const tfLabel = intervalSelect.options[intervalSelect.selectedIndex]?.text || state.interval;
+      appendMessageBubble("user", trimmed);
+      appendTypingIndicator();
 
       try {
-        const result = await callGeminiWithRetry(prompt);
-        loadingNode.remove();
-        appendMessage("assistant", result.text, result.source);
-        aiStatusBadge.textContent = "Aktif";
-        aiStatusBadge.className = "text-[10px] px-1.5 py-0.5 rounded bg-obsidian border border-borderdark text-emerald-400";
-      } catch (_err) {
-        loadingNode.remove();
-        const fallbackText = buildLocalMarketFallback(prompt, state.symbol, tfLabel);
-        appendMessage("assistant", fallbackText, "Mode Analisa Cadangan");
-        aiStatusBadge.textContent = "Cadangan";
-        aiStatusBadge.className = "text-[10px] px-1.5 py-0.5 rounded bg-obsidian border border-borderdark text-zinc-300";
+        const recentHistory = state.chatHistory.slice(-6);
+        const reply = await callGeminiAPI(trimmed, recentHistory);
+        removeTypingIndicator();
+        appendMessageBubble("assistant", reply, false);
+
+        state.chatHistory.push({ role: "user", text: trimmed });
+        state.chatHistory.push({ role: "assistant", text: reply });
+      } catch (err) {
+        removeTypingIndicator();
+        const friendlyDiag = [
+          err.message || "Terjadi kendala saat menghubungi Gemini API.",
+          "\n\nDiagnostik cepat:",
+          "1. Pastikan koneksi internet aktif dan tidak diblokir adblock/firewall.",
+          "2. Jika key bawaan ditolak oleh endpoint/kuota, buka 'API & Logo' di pojok kanan atas untuk mengganti atau menguji API key Gemini Anda."
+        ].join("\n");
+        appendMessageBubble("assistant", friendlyDiag, true);
       } finally {
-        sendChatBtn.disabled = false;
-        chatInput.focus();
+        state.isSending = false;
+        el.sendChatBtn.disabled = false;
+        el.chatInput.focus();
       }
     }
 
-    document.querySelectorAll(".pair-btn").forEach((btn) => {
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    el.symbolBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        renderChart(btn.dataset.symbol, intervalSelect.value);
+        setSymbolAndInterval(btn.dataset.symbol, null);
       });
     });
 
-    applyChartBtn.addEventListener("click", () => {
-      renderChart(symbolInput.value, intervalSelect.value);
-    });
-
-    symbolInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        renderChart(symbolInput.value, intervalSelect.value);
-      }
-    });
-
-    intervalSelect.addEventListener("change", () => {
-      renderChart(symbolInput.value, intervalSelect.value);
-    });
-
-    aiFabBtn.addEventListener("click", () => {
-      aiDrawer.classList.toggle("hidden");
-      if (!aiDrawer.classList.contains("hidden")) {
-        chatInput.focus();
-      }
-    });
-
-    closeAiBtn.addEventListener("click", () => {
-      aiDrawer.classList.add("hidden");
-    });
-
-    toggleKeyBoxBtn.addEventListener("click", () => {
-      apiKeyBox.classList.toggle("hidden");
-    });
-
-    saveKeyBtn.addEventListener("click", () => {
-      const val = geminiKeyInput.value.trim();
-      if (val) {
-        state.apiKey = val;
-        localStorage.setItem(STORAGE_KEY, val);
-        apiKeyBox.classList.add("hidden");
-        appendMessage("assistant", "API Key berhasil diperbarui di browser ini.", "Sistem");
-      }
-    });
-
-    document.querySelectorAll(".quick-prompt").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (aiDrawer.classList.contains("hidden")) {
-          aiDrawer.classList.remove("hidden");
-        }
-        handleSendPrompt(btn.dataset.prompt);
-      });
-    });
-
-    chatForm.addEventListener("submit", (e) => {
+    el.customSymbolForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      handleSendPrompt(chatInput.value);
+      const val = el.symbolInput.value.trim();
+      if (val) {
+        setSymbolAndInterval(val, null);
+      }
     });
 
-    chatInput.addEventListener("keydown", (e) => {
+    el.tfBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setSymbolAndInterval(null, btn.dataset.interval);
+      });
+    });
+
+    function toggleBadgePopover() {
+      el.popoverSymbol.textContent = state.symbol;
+      el.popoverInterval.textContent = formatIntervalLabel(state.interval);
+      updateCandleCloseCountdown();
+      el.badgeInfoPopover.classList.toggle("hidden");
+    }
+
+    el.liveChartWatermarkPill.addEventListener("click", toggleBadgePopover);
+
+    el.closeBadgePopoverBtn.addEventListener("click", () => {
+      el.badgeInfoPopover.classList.add("hidden");
+    });
+
+    el.reloadChartFromBadgeBtn.addEventListener("click", () => {
+      el.badgeInfoPopover.classList.add("hidden");
+      renderTradingViewChart();
+    });
+
+    el.aiFabBtn.addEventListener("click", () => {
+      const isHidden = el.aiChatDrawer.classList.contains("hidden");
+      if (isHidden) {
+        el.aiChatDrawer.classList.remove("hidden");
+        el.aiContextLabel.textContent = `${state.symbol} • ${formatIntervalLabel(state.interval)}`;
+        setTimeout(() => el.chatInput.focus(), 80);
+      } else {
+        el.aiChatDrawer.classList.add("hidden");
+      }
+    });
+
+    el.closeChatBtn.addEventListener("click", () => {
+      el.aiChatDrawer.classList.add("hidden");
+    });
+
+    el.clearChatBtn.addEventListener("click", () => {
+      state.chatHistory = [];
+      el.chatMessages.innerHTML = `
+        <div class="bg-[#141414] border border-[#252525] rounded-xl p-3 text-neutral-300">
+          <div class="font-semibold text-white mb-1 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 green-blink-dot"></span>
+            Riwayat Chat Dibersihkan
+          </div>
+          <p class="text-neutral-300 text-xs">
+            Siap menganalisa <span class="text-white font-mono">${escapeHtml(state.symbol)}</span> (${escapeHtml(formatIntervalLabel(state.interval))}).
+          </p>
+        </div>
+      `;
+    });
+
+    el.quickPromptBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        handleSendChatMessage(btn.dataset.prompt);
+      });
+    });
+
+    el.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleSendChatMessage(el.chatInput.value);
+    });
+
+    el.chatInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        handleSendPrompt(chatInput.value);
+        handleSendChatMessage(el.chatInput.value);
       }
     });
 
-    initApiKey();
-    renderChart(state.symbol, state.interval);
+    el.chatInput.addEventListener("input", () => {
+      el.chatInput.style.height = "auto";
+      el.chatInput.style.height = Math.min(el.chatInput.scrollHeight, 112) + "px";
+    });
+
+    function openSettingsModal() {
+      el.apiKeyInput.value = state.apiKey;
+      el.apiTestResult.classList.add("hidden");
+      el.apiKeyStatusBadge.textContent = state.apiKey ? "Terpasang" : "Kosong";
+      el.settingsModal.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      el.settingsModal.classList.add("hidden");
+    }
+
+    el.openSettingsBtn.addEventListener("click", openSettingsModal);
+    el.closeSettingsBtn.addEventListener("click", closeSettingsModal);
+
+    el.settingsModal.addEventListener("click", (e) => {
+      if (e.target === el.settingsModal) closeSettingsModal();
+    });
+
+    el.toggleApiVisibilityBtn.addEventListener("click", () => {
+      const isPass = el.apiKeyInput.type === "password";
+      el.apiKeyInput.type = isPass ? "text" : "password";
+      el.toggleApiVisibilityBtn.textContent = isPass ? "Sembunyi" : "Lihat";
+    });
+
+    el.saveApiKeyBtn.addEventListener("click", () => {
+      const nextKey = el.apiKeyInput.value.trim();
+      state.apiKey = nextKey;
+      localStorage.setItem(STORAGE_KEYS.API_KEY, nextKey);
+      el.apiKeyStatusBadge.textContent = nextKey ? "Tersimpan" : "Kosong";
+      el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#112219] border-emerald-500/40 text-emerald-400";
+      el.apiTestResult.textContent = "API Key berhasil disimpan ke localStorage.";
+      el.apiTestResult.classList.remove("hidden");
+    });
+
+    el.resetDefaultApiBtn.addEventListener("click", () => {
+      state.apiKey = DEFAULT_GEMINI_API_KEY;
+      el.apiKeyInput.value = DEFAULT_GEMINI_API_KEY;
+      localStorage.setItem(STORAGE_KEYS.API_KEY, DEFAULT_GEMINI_API_KEY);
+      el.apiKeyStatusBadge.textContent = "Default";
+      el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#161616] border-[#333333] text-neutral-200";
+      el.apiTestResult.textContent = "Dikembalikan ke API Key bawaan.";
+      el.apiTestResult.classList.remove("hidden");
+    });
+
+    el.testApiKeyBtn.addEventListener("click", async () => {
+      state.apiKey = el.apiKeyInput.value.trim();
+      el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#141414] border-[#2c2c2c] text-neutral-300";
+      el.apiTestResult.textContent = "Menguji koneksi ke Gemini API...";
+      el.apiTestResult.classList.remove("hidden");
+
+      try {
+        const resText = await callGeminiAPI("Balas singkat 'OK - Gemini Siap' dalam satu kalimat.");
+        el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-[#112219] border-emerald-500/40 text-emerald-400";
+        el.apiTestResult.textContent = `Berhasil: ${resText}`;
+      } catch (err) {
+        el.apiTestResult.className = "rounded-xl p-2.5 text-xs font-mono border bg-rose-950/60 border-rose-500/40 text-rose-300";
+        el.apiTestResult.textContent = `Gagal: ${err.message}`;
+      }
+    });
+
+    el.logoFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        state.customLogo = result;
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_LOGO, result);
+        } catch (_) {}
+        applyLogoUI();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    el.resetLogoBtn.addEventListener("click", () => {
+      state.customLogo = "";
+      localStorage.removeItem(STORAGE_KEYS.CUSTOM_LOGO);
+      el.logoFileInput.value = "";
+      applyLogoUI();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncActiveControlsUI();
+      applyLogoUI();
+      renderTradingViewChart();
+      setInterval(updateCandleCloseCountdown, 250);
+    });
   </script>
 </body>
 </html>
